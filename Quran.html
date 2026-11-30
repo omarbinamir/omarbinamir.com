@@ -598,10 +598,257 @@
       text-decoration-thickness: 3px;
       text-underline-offset: 9px
     }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: .85rem;
+      color: var(--muted)
+    }
+
+    .lg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .lg i {
+      font-style: normal;
+      font-size: 1.1rem
+    }
+
+    .legend .xtra {
+      display: none
+    }
+
+    .legend.more .xtra {
+      display: inline-flex
+    }
+
+    .tj-g {
+      color: #f28c28
+    }
+
+    .tj-f {
+      color: #1f9be0
+    }
+
+    .tj-q {
+      color: #9b59b6
+    }
+
+    .tj-i {
+      color: #e84393
+    }
+
+    .tj-d {
+      color: #12a594
+    }
+
+    @media (prefers-color-scheme:dark) {
+      .tj-f {
+        color: #7fd4ff
+      }
+
+      .tj-q {
+        color: #c79bf0
+      }
+
+      .tj-i {
+        color: #ff7eb6
+      }
+
+      .tj-d {
+        color: #4fd8c5
+      }
+    }
+
+    :root[data-theme="light"] .tj-f {
+      color: #1f9be0
+    }
+
+    :root[data-theme="light"] .tj-q {
+      color: #9b59b6
+    }
+
+    :root[data-theme="light"] .tj-i {
+      color: #e84393
+    }
+
+    :root[data-theme="light"] .tj-d {
+      color: #12a594
+    }
+
+    :root[data-theme="dark"] .tj-f {
+      color: #7fd4ff
+    }
+
+    :root[data-theme="dark"] .tj-q {
+      color: #c79bf0
+    }
+
+    :root[data-theme="dark"] .tj-i {
+      color: #ff7eb6
+    }
+
+    :root[data-theme="dark"] .tj-d {
+      color: #4fd8c5
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      color: #f3e7c4;
+      text-align: center;
+      padding: 20px;
+      cursor: pointer;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #14604a 0%, #0c3b2a 50%, #06130e 100%);
+      transition: opacity .45s ease, visibility .45s;
+      animation: splashout .8s 2.2s ease forwards
+    }
+
+    #splash.out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      animation: none
+    }
+
+    .logo {
+      position: relative;
+      width: min(34vw, 150px);
+      aspect-ratio: 1;
+      border-radius: 24%;
+      background: linear-gradient(145deg, #136b4d, #0c4a35);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(217, 178, 90, .3);
+      opacity: 0;
+      transform: scale(.9);
+      animation: logoin 1s .1s ease forwards
+    }
+
+    .logo svg {
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    .sname {
+      opacity: 0;
+      transform: translateY(14px);
+      letter-spacing: .35em;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      animation: namein 1s .6s cubic-bezier(.2, .8, .2, 1) forwards
+    }
+
+    .ssub {
+      opacity: 0;
+      font-size: .85rem;
+      color: #b9c9bf;
+      animation: subin .8s 1.1s ease forwards
+    }
+
+    .skip {
+      position: absolute;
+      top: 18px;
+      font-size: .78rem;
+      opacity: .55
+    }
+
+    @keyframes splashout {
+      to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none
+      }
+    }
+
+    @keyframes logoin {
+      0% {
+        opacity: 0;
+        transform: scale(.9)
+      }
+
+      100% {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes namein {
+      to {
+        opacity: 1;
+        transform: none;
+        letter-spacing: .2em
+      }
+    }
+
+    @keyframes subin {
+      to {
+        opacity: 1
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .logo {
+        animation: none;
+        opacity: 1;
+        transform: none
+      }
+
+      .logo::after {
+        display: none
+      }
+
+      .star {
+        animation: none;
+        transform: none
+      }
+
+      .sname,
+      .ssub {
+        animation: none;
+        opacity: 1;
+        transform: none;
+        letter-spacing: .2em
+      }
+
+      #splash {
+        animation: splashout .5s 1.3s ease forwards
+      }
+    }
   </style>
 </head>
 
 <body>
+  <div id="splash" aria-hidden="true">
+    <div class="logo">
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <mask id="cm">
+            <rect width="100" height="100" fill="#fff" />
+            <circle cx="59.7" cy="50.1" r="24" fill="#000" />
+          </mask>
+        </defs>
+        <circle cx="46" cy="52" r="24" fill="#d9b25a" mask="url(#cm)" />
+        <polygon class="star" points="64,28 66.4,33.6 72,36 66.4,38.4 64,44 61.6,38.4 56,36 61.6,33.6" fill="#d9b25a" />
+      </svg>
+    </div>
+    <div class="sname">Quran Checker</div>
+    <div class="ssub">Recite &middot; Correct &middot; Improve</div>
+    <div class="skip">Tap to skip</div>
+  </div>
   <main>
     <header>
       <div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
@@ -621,6 +868,8 @@
         <li><b>Mutashabihat mode:</b> works like Reading mode, but it also shows other ayahs that look alike. The
           gold-underlined words are where your ayah differs from them. If you say a word from a similar ayah, it tells
           you which one.</li>
+        <li><b>Tajweed colors:</b> ghunna is orange and ikhfa is light blue. You can switch the colors, and the harakat
+          (zabar, zer, pesh), on or off in Settings.</li>
         <li>Tap the ayah card to show or hide the English translation.</li>
         <li>Use Chrome or Edge, and open the page over https so the mic is only asked once.</li>
       </ol>
@@ -688,6 +937,11 @@
             <option value="light">Light</option>
             <option value="dark">Dark</option>
           </select></label>
+        <label class="chk"><input id="harakat" type="checkbox" checked> Show harakat (zabar, zer, pesh)</label>
+        <label class="chk"><input id="tajw" type="checkbox" checked> Tajweed colors (ghunna orange, ikhfa light
+          blue)</label>
+        <label class="chk"><input id="tajmore" type="checkbox"> More tajweed colors (qalqalah, iqlab, idgham)</label>
+        <label class="chk"><input id="splashon" type="checkbox" checked> Show startup animation</label>
         <label class="chk"><input id="say" type="checkbox" checked> Say the correct word aloud</label>
         <label class="chk"><input id="rfirst" type="checkbox" checked> Replay the ayah after the first mistake</label>
         <label class="chk"><input id="playay" type="checkbox" checked> No-look: play the ayah after a mistake</label>
@@ -695,6 +949,7 @@
       </div>
       <div class="row sbtns">
         <button class="sec" id="tsnd">Test mistake sound</button>
+        <button class="sec" id="splashbtn">Replay startup animation</button>
         <button class="sec" id="install" hidden>Install app</button>
         <button class="sec" id="reset">Reset settings</button>
       </div>
@@ -705,6 +960,12 @@
     <div class="card flashbox" id="box" tabindex="0" role="button" aria-label="Show or hide English translation">
       <div id="ayah" aria-live="polite">Choose a surah and press Start.</div>
       <div id="tr" class="tr">Tap here to show the English translation</div>
+      <div id="legend" class="legend" hidden>
+        <span class="lg"><i class="tj-g">&#9679;</i> Ghunna</span><span class="lg"><i class="tj-f">&#9679;</i>
+          Ikhfa</span>
+        <span class="lg xtra"><i class="tj-q">&#9679;</i> Qalqalah</span><span class="lg xtra"><i
+            class="tj-i">&#9679;</i> Iqlab</span><span class="lg xtra"><i class="tj-d">&#9679;</i> Idgham</span>
+      </div>
     </div>
 
     <div class="row tools">
@@ -764,23 +1025,77 @@
     const same = (a, b) => sim(a, b) >= TH || sim(noA(a), noA(b)) >= TH;
 
     let ayahs = [], surahNo = 1, idx = 0, ptr = 0, ptr0 = 0, sessBase = 0, mistakes = 0, total = 0, lastErr = null;
-    let simKey = "", simInfo = null, QURAN = null;
+    let simKey = "", simInfo = null, QURAN = null, QURAN_U = null;
     let fs = (window.innerWidth && window.innerWidth < 520) ? 1.9 : 2.3, startIdx = 0, epoch = 0, starting = false, endIdx = 0, lastMiss = null, missed = {}, showTr = false, tStart = 0, refDur = 0, rec = null, running = false, busy = false, pend = null, audioCtx = null, curAudio = null, mode = "read";
 
+    const BISM = "بسم الله الرحمن الرحيم";
+    const TJ_RE = /\[([a-z])(?::\d+)?\[([^\]]*)\]/g;
+    const TJ_CLS = { g: "g", f: "f", c: "f", q: "q", i: "i", a: "d", u: "d", d: "d", b: "d" };
+    // glue waqf signs and similar marks to the previous word so word counts match
+    function mergeMarks(arr) { const o = []; arr.forEach(t => { if (!norm(t) && o.length) o[o.length - 1] += " " + t; else o.push(t); }); return o; }
+    // tajweed text -> list of [char, rule]; rules can cross word borders, so we never split it into words
+    function tjChars(text) {
+      const out = []; let last = 0, m; TJ_RE.lastIndex = 0;
+      const push = (s, k) => { for (const ch of s) out.push([ch, k]); };
+      while ((m = TJ_RE.exec(text))) { push(text.slice(last, m.index), null); push(m[2], TJ_CLS[m[1]] || null); last = m.index + m[0].length; }
+      push(text.slice(last), null);
+      return out;
+    }
+    const CKM = { "ی": "ي", "ى": "ي", "ک": "ك", "ۀ": "ه" };
+    const ck = ch => norm(CKM[ch] || ch);
+    // line the tajweed letters up with the normal Uthmani words (which have correct word borders)
+    function tjAlign(tokens, tc) {
+      const uc = []; tokens.forEach((t, ti) => { for (const ch of t) uc.push([ch, ti]); });
+      const cls = new Array(uc.length).fill(null);
+      let i = 0;
+      for (let j = 0; j < uc.length; j++) {
+        if (!ck(uc[j][0])) continue;
+        while (i < tc.length && !ck(tc[i][0])) i++;
+        if (i >= tc.length || ck(tc[i][0]) !== ck(uc[j][0])) return null;
+        cls[j] = tc[i][1]; i++;
+      }
+      let last = null; const out = tokens.map(() => []);
+      uc.forEach(([ch, ti], j) => { const isL = !!ck(ch); if (isL) last = cls[j]; out[ti].push([ch, isL ? cls[j] : (ch.trim() ? last : null)]); });
+      return out;
+    }
+    function tjRender(w, more) {
+      let o = "", cur = null, buf = "";
+      const close = () => { if (buf) { o += cur ? `<span class="tj tj-${cur}">${buf}</span>` : buf; buf = ""; } };
+      w.forEach(([ch, k]) => { const kk = (k && (more || k === "g" || k === "f")) ? k : null; if (kk !== cur) { close(); cur = kk; } buf += ch; });
+      close(); return o;
+    }
     async function loadSurah(n) {
-      let raw = null; const k = "qd" + n;
+      let raw = null; const k = "qe" + n;
       try { raw = JSON.parse(localStorage.getItem(k)); } catch (e) { }
       if (!raw) {
-        const r = await (await fetch(`${API}/surah/${n}/editions/quran-uthmani,quran-simple-clean,en.sahih`)).json();
-        raw = [r.data[0].ayahs.map(x => x.text), r.data[1].ayahs.map(x => x.text), r.data[2].ayahs.map(x => x.text)];
-        try { localStorage.setItem(k, JSON.stringify(raw)); } catch (e) { }
+        const [r, tj] = await Promise.all([
+          fetch(`${API}/surah/${n}/editions/quran-uthmani,quran-simple-clean,en.sahih`).then(x => x.json()),
+          fetch(`${API}/surah/${n}/quran-tajweed`).then(x => x.json()).catch(() => null)
+        ]);
+        const tjt = tj && tj.data && tj.data.ayahs ? tj.data.ayahs.map(x => x.text) : null;
+        raw = [r.data[0].ayahs.map(x => x.text), r.data[1].ayahs.map(x => x.text), r.data[2].ayahs.map(x => x.text), tjt];
+        if (tjt) { try { localStorage.setItem(k, JSON.stringify(raw)); } catch (e) { } }
       }
       return raw[0].map((ut, i) => {
-        let cw = raw[1][i].trim().split(/\s+/), uw = ut.trim().split(/\s+/);
-        if (i === 0 && n !== 1 && n !== 9 && norm(cw.slice(0, 4).join(" ")) === "بسم الله الرحمن الرحيم") { cw = cw.slice(4); uw = uw.slice(4); }
+        let cw = raw[1][i].trim().split(/\s+/); const tok0 = mergeMarks(ut.trim().split(/\s+/)); let uw = tok0.slice();
+        const strip = i === 0 && n !== 1 && n !== 9 && norm(cw.slice(0, 4).join(" ")) === BISM;
+        if (strip) { cw = cw.slice(4); uw = uw.slice(4); }
         const words = cw.map(norm).filter(Boolean);
-        return { n: i + 1, tr: raw[2][i] || "", text: uw.join(" "), words, show: uw.length === words.length ? uw : cw };
+        let tjw = null;
+        if (raw[3] && raw[3][i] && uw.length === words.length) {
+          const tc = tjChars(raw[3][i]);
+          let r = tjAlign(tok0, tc);
+          if (r && strip) r = r.slice(4);
+          else if (!r && strip) r = tjAlign(tok0.slice(4), tc);
+          if (r && r.length === words.length) tjw = r;
+        }
+        return { n: i + 1, tr: raw[2][i] || "", text: uw.join(" "), words, show: uw.length === words.length ? uw : cw, tjw };
       });
+    }
+    function wordHTML(a, i) {
+      if (!$("harakat").checked) return a.words[i];
+      if ($("tajw").checked && a.tjw) return tjRender(a.tjw[i], $("tajmore").checked);
+      return a.show[i];
     }
 
     function beep() {
@@ -829,8 +1144,10 @@
       const a = ayahs[idx]; if (!a) return;
       if (mode === "mutash") simUpdate(a); else { simInfo = null; simKey = ""; }
       $("simcard").hidden = !(mode === "mutash" && simInfo);
+      $("legend").hidden = !($("tajw").checked && $("harakat").checked && a.tjw && mode !== "nolook");
+      $("legend").className = "legend" + ($("tajmore").checked ? " more" : "");
       if (mode !== "nolook") {
-        $("ayah").innerHTML = a.show.map((w, i) => `<span class="w ${i < ptr ? "done" : i === ptr ? "cur" : ""}${i === errIdx ? " err" : ""}${simInfo && simInfo.dif.has(i) ? " dif" : ""}">${w}</span>`).join(" ") + ` <span class="w">﴿${a.n}﴾</span>`;
+        $("ayah").innerHTML = a.show.map((w, i) => `<span class="w ${i < ptr ? "done" : i === ptr ? "cur" : ""}${i === errIdx ? " err" : ""}${simInfo && simInfo.dif.has(i) ? " dif" : ""}">${wordHTML(a, i)}</span>`).join(" ") + ` <span class="w">﴿${a.n}﴾</span>`;
       } else {
         $("ayah").innerHTML = lastErr
           ? (lastErr.hint ? `<div class="said">Hint for ayah ${a.n}</div><div class="miss" style="color:var(--gold)">${lastErr.w}</div>`
@@ -948,17 +1265,23 @@
     // ---------- Mutashabihat ----------
     async function loadQuran() {
       if (QURAN) return;
-      let raw = null; try { raw = JSON.parse(localStorage.getItem("qall1")); } catch (e) { }
+      let raw = null; try { raw = JSON.parse(localStorage.getItem("qall2")); } catch (e) { }
       if (!raw) {
-        const r = await (await fetch(`${API}/quran/quran-simple-clean`)).json();
-        raw = r.data.surahs.map((s, si) => s.ayahs.map(a => {
-          let w = a.text.trim().split(/\s+/);
-          if (a.numberInSurah === 1 && si !== 0 && si !== 8 && norm(w.slice(0, 4).join(" ")) === "بسم الله الرحمن الرحيم") w = w.slice(4);
-          return w.map(norm).filter(Boolean).join(" ");
-        }));
-        try { localStorage.setItem("qall1", JSON.stringify(raw)); } catch (e) { }
+        const r = await (await fetch(`${API}/quran/quran-uthmani`)).json();
+        raw = r.data.surahs.map(s => s.ayahs.map(a => a.text));
+        try { localStorage.removeItem("qall1"); localStorage.setItem("qall2", JSON.stringify(raw)); } catch (e) { }
       }
-      QURAN = raw.map(s => s.map(t => t.split(" ").filter(Boolean)));
+      QURAN = []; QURAN_U = [];
+      raw.forEach((s, si) => {
+        const W = [], U = [];
+        s.forEach((t, ai) => {
+          let tk = mergeMarks(t.trim().split(/\s+/));
+          if (ai === 0 && si !== 0 && si !== 8 && norm(tk.slice(0, 4).join(" ")) === BISM) tk = tk.slice(4);
+          const w = [], u = []; tk.forEach(x => { const nw = norm(x); if (nw) { w.push(nw); u.push(x); } });
+          W.push(w); U.push(u);
+        });
+        QURAN.push(W); QURAN_U.push(U);
+      });
     }
     function lcsLen(a, b) {
       let p = new Uint8Array(b.length + 1), c = new Uint8Array(b.length + 1);
@@ -985,7 +1308,7 @@
       }
       res.sort((x, y) => y.sc - x.sc || Math.abs(x.s - s) - Math.abs(y.s - s));
       const list = res.slice(0, 4), dif = new Set();
-      list.forEach(it => { const B = QURAN[it.s][it.n - 1], r = lcsIdx(A, B); it.B = B; it.ib = r.ib; if (it.sc < 1) A.forEach((_, i) => { if (!r.ia.has(i)) dif.add(i); }); });
+      list.forEach(it => { const B = QURAN[it.s][it.n - 1], r = lcsIdx(A, B); it.B = B; it.U = (QURAN_U && QURAN_U[it.s] && QURAN_U[it.s][it.n - 1]) || B; it.ib = r.ib; if (it.sc < 1) A.forEach((_, i) => { if (!r.ia.has(i)) dif.add(i); }); });
       return { list, exact: Math.max(0, exact - list.filter(x => x.sc === 1).length), dif };
     }
     function simUpdate(a) {
@@ -995,7 +1318,7 @@
       const L = simInfo.list;
       $("simlist").innerHTML = !L.length ? '<p class="note">No close matches found for this ayah.</p>'
         : (simInfo.exact ? `<p class="note">This exact ayah appears ${simInfo.exact} more time(s) in the Quran.</p>` : "")
-        + L.map(it => `<div class="sim"><div class="shead">${names[it.s]} ${it.s + 1}:${it.n} &middot; ${Math.round(it.sc * 100)}% similar</div><div class="stxt">${it.B.map((w, i) => it.ib.has(i) ? w : `<mark>${w}</mark>`).join(" ")}</div></div>`).join("");
+        + L.map(it => `<div class="sim"><div class="shead">${names[it.s]} ${it.s + 1}:${it.n} &middot; ${Math.round(it.sc * 100)}% similar</div><div class="stxt">${it.B.map((w, i) => { const d = it.U[i] || w; return it.ib.has(i) ? d : `<mark>${d}</mark>`; }).join(" ")}</div></div>`).join("");
     }
     function simConfusion(heard) {
       const a = ayahs[idx]; if (!simInfo || !a || a.words.includes(heard)) return "";
@@ -1039,7 +1362,7 @@
     $("rep").onclick = repeatAyah;
     $("strict").onchange = () => { applyTH(); };
     (function () {
-      const ids = ["surah", "from", "to", "mode", "qari", "spd", "strict", "snd", "sword", "bvol", "bpitch", "vrate", "avol", "lang", "theme"], cks = ["say", "playay", "rfirst", "showheard"];
+      const ids = ["surah", "from", "to", "mode", "qari", "spd", "strict", "snd", "sword", "bvol", "bpitch", "vrate", "avol", "lang", "theme"], cks = ["say", "playay", "rfirst", "showheard", "harakat", "tajw", "tajmore", "splashon"];
       try {
         const s = JSON.parse(localStorage.getItem("qcset") || "{}");
         ids.forEach(i => { if (s[i] !== undefined && s[i] !== null) $(i).value = s[i]; });
@@ -1049,6 +1372,8 @@
       const applyTheme = () => { const de = document.documentElement; if (!de) return; const v = $("theme").value; if (v === "auto") de.removeAttribute("data-theme"); else de.setAttribute("data-theme", v); };
       applyTheme(); $("theme").addEventListener("change", applyTheme);
       $("tsnd").onclick = () => { errSound(); };
+      ["harakat", "tajw", "tajmore"].forEach(i => $(i).addEventListener("change", () => { if (ayahs.length) render(); }));
+      $("splashbtn").onclick = () => { if (window.playSplash) window.playSplash(); };
       $("reset").onclick = () => { try { localStorage.removeItem("qcset"); } catch (e) { } location.reload(); };
       mode = $("mode").value; applyTH(); $("ayah").style.fontSize = fs + "rem";
       const save = () => { try { const o = { fs }; ids.forEach(i => { o[i] = $(i).value; }); cks.forEach(i => { o[i] = $(i).checked; }); localStorage.setItem("qcset", JSON.stringify(o)); } catch (e) { } };
@@ -1062,6 +1387,23 @@
         $("install").onclick = async () => { if (!dip) return; dip.prompt(); try { await dip.userChoice; } catch (e) { } dip = null; $("install").hidden = true; };
         if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => { }); });
       }
+    })();
+    (function () {
+      const sp = $("splash"); if (!sp || !document.createElement) return;
+      const tpl = sp.innerHTML; let tm = null;
+      const slow = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const hide = () => { if (sp.className.indexOf("out") < 0) { sp.className = "out"; setTimeout(() => { sp.style.display = "none"; }, 800); } };
+      const play = () => {
+        sp.innerHTML = tpl;
+        sp.className = ""; sp.style.display = "";
+        sp.style.animation = "none"; void sp.offsetWidth; sp.style.animation = "";
+        sp.onclick = hide; clearTimeout(tm); tm = setTimeout(hide, slow ? 3400 : 1800);
+      };
+      window.playSplash = play;
+      let on = true;
+      try { on = JSON.parse(localStorage.getItem("qcset") || "{}").splashon !== false; } catch (e) { }
+      if (!on) { sp.style.display = "none"; return; }
+      play();
     })();
   </script>
 </body>
