@@ -1268,9 +1268,9 @@
                 // Update auth button text even if hidden (as per request)
                 const authBtn = document.getElementById('auth-btn');
                 authBtn.innerHTML = `
-                    <span class="material-symbols-outlined">check_circle</span>
-                    Signed in already
-                `;
+                        <span class="material-symbols-outlined">check_circle</span>
+                        Signed in already
+                    `;
                 authBtn.classList.remove('bg-primary');
                 authBtn.classList.add('bg-green-600', 'text-white');
 
@@ -1297,12 +1297,12 @@
                 const card = document.createElement('div');
                 card.className = `p-4 bg-white/5 border ${isActive ? 'border-primary shadow-[0_0_12px_rgba(255,77,0,0.4)]' : 'border-white/10'} rounded-xl text-center space-y-2 relative overflow-hidden group hover:bg-white/10 transition-all`;
                 card.innerHTML = `
-                    <p class="text-[10px] font-black uppercase tracking-widest ${isActive ? 'text-primary' : 'text-gray-400'}">${t.name}</p>
-                    <p class="text-[8px] text-gray-500 uppercase font-bold italic">${t.desc}</p>
-                    <button class="w-full py-1.5 text-[9px] font-black uppercase rounded-lg border transition-all ${isOwned ? (isActive ? 'bg-zinc-800 text-zinc-500 border-zinc-700 cursor-not-allowed' : 'bg-white/10 text-white border-white/20 hover:bg-white hover:text-black') : (userState.tokens > 0 ? 'bg-primary text-black border-primary font-black hover:scale-105 active:scale-95' : 'bg-gray-800 text-gray-600 border-gray-700 cursor-not-allowed')}">
-                        ${isOwned ? (isActive ? 'Equipped' : 'Equip') : 'Buy (1 Token)'}
-                    </button>
-                `;
+                        <p class="text-[10px] font-black uppercase tracking-widest ${isActive ? 'text-primary' : 'text-gray-400'}">${t.name}</p>
+                        <p class="text-[8px] text-gray-500 uppercase font-bold italic">${t.desc}</p>
+                        <button class="w-full py-1.5 text-[9px] font-black uppercase rounded-lg border transition-all ${isOwned ? (isActive ? 'bg-zinc-800 text-zinc-500 border-zinc-700 cursor-not-allowed' : 'bg-white/10 text-white border-white/20 hover:bg-white hover:text-black') : (userState.tokens > 0 ? 'bg-primary text-black border-primary font-black hover:scale-105 active:scale-95' : 'bg-gray-800 text-gray-600 border-gray-700 cursor-not-allowed')}">
+                            ${isOwned ? (isActive ? 'Equipped' : 'Equip') : 'Buy (1 Token)'}
+                        </button>
+                    `;
                 const btn = card.querySelector('button');
                 btn.onclick = () => isOwned ? activateTheme(t.id) : purchaseTheme(t.id);
                 shop.appendChild(card);
@@ -1609,23 +1609,23 @@
             const notif = document.createElement('div');
             notif.id = 'code-notification';
             notif.style.cssText = `
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%) scale(0);
-                background: linear-gradient(135deg, ${color}22, ${color}44);
-                border: 2px solid ${color};
-                border-radius: 20px;
-                padding: 30px 50px;
-                text-align: center;
-                z-index: 99999;
-                animation: codePopIn 0.5s forwards;
-                box-shadow: 0 0 60px ${color}66;
-            `;
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%) scale(0);
+                    background: linear-gradient(135deg, ${color}22, ${color}44);
+                    border: 2px solid ${color};
+                    border-radius: 20px;
+                    padding: 30px 50px;
+                    text-align: center;
+                    z-index: 99999;
+                    animation: codePopIn 0.5s forwards;
+                    box-shadow: 0 0 60px ${color}66;
+                `;
             notif.innerHTML = `
-                <h2 style="font-family: 'Orbitron', sans-serif; font-size: 28px; font-weight: 900; color: ${color}; margin-bottom: 10px; text-shadow: 0 0 20px ${color};">${title}</h2>
-                <p style="color: white; font-size: 14px;">${message}</p>
-            `;
+                    <h2 style="font-family: 'Orbitron', sans-serif; font-size: 28px; font-weight: 900; color: ${color}; margin-bottom: 10px; text-shadow: 0 0 20px ${color};">${title}</h2>
+                    <p style="color: white; font-size: 14px;">${message}</p>
+                `;
             document.body.appendChild(notif);
 
             setTimeout(() => {

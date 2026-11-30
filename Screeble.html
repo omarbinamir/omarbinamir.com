@@ -1,20 +1,55 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
     <title>SCREEBLE</title>
     <script src="https://unpkg.com/peerjs@1.5.1/dist/peerjs.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
     <style>
+        /* ================= Themes: Dark (default) and White ================= */
         :root {
-            --primary: #ff477e;
-            --primary-hover: #ff3370;
-            --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-            --glass-bg: rgba(255, 255, 255, 0.05);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --text-main: #f8f9fa;
+            --bg: #09090b;
+            --surface: rgba(255, 255, 255, 0.04);
+            --surface-solid: #131316;
+            --surface-2: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.12);
+            --border-strong: rgba(255, 255, 255, 0.3);
+            --text: #f5f5f6;
+            --text-dim: #8e8e97;
+            --accent: #f5f5f6;
+            --accent-text: #09090b;
+            --accent-hover: #ffffff;
+            --danger: #e5484d;
+            --success: #3dd68c;
+            --scan: #ffffff;
+            --scan-glow: rgba(255, 255, 255, 0.2);
+            --dots: rgba(255, 255, 255, 0.055);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            --maxw: 1100px;
+        }
+
+        :root[data-theme="white"] {
+            --bg: #f4f4f5;
+            --surface: rgba(255, 255, 255, 0.8);
+            --surface-solid: #ffffff;
+            --surface-2: rgba(0, 0, 0, 0.05);
+            --border: rgba(0, 0, 0, 0.12);
+            --border-strong: rgba(0, 0, 0, 0.32);
+            --text: #0c0c0e;
+            --text-dim: #62626b;
+            --accent: #0c0c0e;
+            --accent-text: #ffffff;
+            --accent-hover: #26262b;
+            --danger: #d6343a;
+            --success: #138a55;
+            --scan: #0c0c0e;
+            --scan-glow: rgba(0, 0, 0, 0.14);
+            --dots: rgba(0, 0, 0, 0.07);
+            --shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
         }
 
         * {
@@ -22,127 +57,392 @@
             margin: 0;
             padding: 0;
             touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            font-family: 'Poppins', sans-serif;
-            background: var(--bg-gradient);
-            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(var(--dots) 1px, transparent 1px);
+            background-size: 24px 24px;
+            background-attachment: fixed;
+            color: var(--text);
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 15px;
+            padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.4s ease, color 0.4s ease;
         }
 
-        #tutorial-modal {
+        /* ---------------- Scan line effects ---------------- */
+        #scan {
             position: fixed;
-            top: 0;
+            inset: 0;
+            z-index: 3000;
+            pointer-events: none;
+            transform: translateY(-101%);
+            will-change: transform;
+        }
+
+        #scan::after {
+            content: "";
+            position: absolute;
             left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(5px);
-            z-index: 1000;
-            display: flex;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: var(--scan);
+            box-shadow: 0 0 12px 2px var(--scan), 0 0 50px 12px var(--scan-glow);
+        }
+
+        #scan.sweep {
+            background: linear-gradient(to bottom, transparent 0%, transparent 55%, var(--scan-glow) 100%);
+            animation: sweep 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+        }
+
+        @keyframes sweep {
+            from {
+                transform: translateY(-101%);
+            }
+
+            to {
+                transform: translateY(101%);
+            }
+        }
+
+        .ambient-scan {
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 1px;
+            z-index: 1100;
+            pointer-events: none;
+            background: linear-gradient(90deg, transparent, var(--scan), transparent);
+            box-shadow: 0 0 16px 2px var(--scan-glow);
+            opacity: 0;
+            animation: ambientScan 11s linear 2s infinite;
+        }
+
+        @keyframes ambientScan {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+
+            8%,
+            92% {
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+
+        /* ---------------- Shared pieces ---------------- */
+        .panel {
+            position: relative;
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: background-color 0.4s, border-color 0.4s;
+        }
+
+        .rise {
+            animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        button {
+            position: relative;
+            overflow: hidden;
+            background: var(--accent);
+            color: var(--accent-text);
+            border: 1px solid transparent;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease, opacity 0.2s ease, color 0.25s ease;
+            font-size: 0.9em;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            gap: 7px;
         }
 
-        .tutorial-content {
-            background: rgba(30, 40, 50, 0.95);
-            border: 1px solid var(--primary);
-            padding: 25px;
-            border-radius: 20px;
-            max-width: 500px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 10px 40px rgba(255, 71, 126, 0.3);
-            max-height: 90vh;
-            overflow-y: auto;
+        button svg {
+            width: 1.15em;
+            height: 1.15em;
+            flex-shrink: 0;
         }
 
-        .tutorial-content h2 {
-            color: var(--primary);
-            font-size: 2em;
-            margin-bottom: 15px;
+        button:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
         }
 
-        .tutorial-content ul {
-            text-align: left;
-            margin-bottom: 25px;
-            line-height: 1.5;
-            font-size: 0.95em;
+        button:active {
+            transform: translateY(0) scale(0.97);
         }
 
-        .tutorial-content li {
-            margin-bottom: 10px;
+        button:focus-visible,
+        .me-chip:focus-visible {
+            outline: 2px solid var(--text);
+            outline-offset: 2px;
         }
 
-        .tutorial-btn {
-            background: linear-gradient(135deg, #00c6ff, #0072ff);
-            font-size: 1.1em;
-            padding: 12px 30px;
-            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.4);
-            width: 100%;
-            border: none;
-            border-radius: 8px;
-            color: white;
+        button::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -4px;
+            height: 2px;
+            background: var(--scan-line, rgba(128, 128, 128, 0.9));
+            box-shadow: 0 0 8px var(--scan-line, rgba(128, 128, 128, 0.9));
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        button:hover::after {
+            animation: btnScan 0.7s ease-in-out;
+        }
+
+        @keyframes btnScan {
+            0% {
+                top: -4px;
+                opacity: 1;
+            }
+
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.25;
+            transform: scale(0);
+            animation: ripple 0.6s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(1);
+                opacity: 0;
+            }
+        }
+
+        .ghost {
+            --scan-line: var(--text-dim);
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .ghost:hover {
+            background: var(--surface-2);
+            border-color: var(--border-strong);
+        }
+
+        .small {
+            padding: 7px 12px;
+            font-size: 0.82em;
+        }
+
+        .danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .danger:hover {
+            background: var(--danger);
+            filter: brightness(1.1);
+        }
+
+        input[type="text"],
+        select {
+            background-color: var(--surface-2);
+            background-image: linear-gradient(90deg, transparent, var(--scan), transparent);
+            background-size: 100% 2px;
+            background-repeat: no-repeat;
+            background-position: 0 -4px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-family: inherit;
+            outline: none;
+            font-size: 16px;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--border-strong);
+            box-shadow: 0 0 0 3px var(--surface-2);
+            animation: inputScan 0.8s ease-in-out;
+        }
+
+        @keyframes inputScan {
+            from {
+                background-position: 0 -4px;
+            }
+
+            to {
+                background-position: 0 calc(100% + 4px);
+            }
+        }
+
+        select {
             font-weight: 600;
             cursor: pointer;
         }
 
-        .glass-panel {
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        select option {
+            background: var(--surface-solid);
+            color: var(--text);
         }
 
+        /* ---------------- Header ---------------- */
         .header-container {
             display: flex;
             justify-content: space-between;
             align-items: center;
             width: 100%;
-            max-width: 900px;
-            margin-bottom: 15px;
+            max-width: var(--maxw);
+            margin-bottom: 16px;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
         }
 
         h1 {
-            font-size: 2.5em;
+            font-size: 1.9em;
             font-weight: 800;
-            background: linear-gradient(to right, #ff477e, #ff9a44);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 2px;
-            text-shadow: 0px 4px 20px rgba(255, 71, 126, 0.3);
-            margin: 0;
+            letter-spacing: 0.32em;
+            color: var(--text);
+            animation: titleIn 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
         }
 
-        select {
-            background: rgba(0, 0, 0, 0.3);
-            color: white;
-            border: 1px solid var(--glass-border);
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-family: 'Poppins', sans-serif;
-            font-weight: 600;
-            outline: none;
-            cursor: pointer;
+        @keyframes titleIn {
+            from {
+                clip-path: inset(0 100% 0 0);
+                opacity: 0;
+            }
+
+            to {
+                clip-path: inset(0 0 0 0);
+                opacity: 1;
+            }
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .help-btn {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
             font-size: 1em;
         }
 
-        .controls-panel {
+        .theme-switch {
+            position: relative;
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 12px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+        }
+
+        .theme-pill {
+            position: absolute;
+            top: 3px;
+            bottom: 3px;
+            left: 3px;
+            width: calc(50% - 3px);
+            border-radius: 9px;
+            background: var(--accent);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s;
+        }
+
+        .theme-switch[data-active="white"] .theme-pill {
+            transform: translateX(100%);
+        }
+
+        .theme-switch button {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            min-width: 62px;
+            padding: 6px 12px;
+            font-size: 0.78em;
+            letter-spacing: 0.5px;
+            background: transparent;
+            color: var(--text-dim);
+            border: none;
+            border-radius: 9px;
+            transition: color 0.35s;
+        }
+
+        .theme-switch button:hover {
+            background: transparent;
+            transform: none;
+        }
+
+        .theme-switch button::after {
+            display: none;
+        }
+
+        .theme-switch button.active {
+            color: var(--accent-text);
+        }
+
+        /* ---------------- Room + call controls ---------------- */
+        .room-panel,
+        .call-bar,
+        .stage {
             width: 100%;
-            max-width: 900px;
-            padding: 15px;
-            margin-bottom: 15px;
+            max-width: var(--maxw);
+            margin-bottom: 16px;
+        }
+
+        .room-panel {
+            padding: 14px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -150,162 +450,695 @@
             gap: 12px;
         }
 
-        .control-group {
+        .group {
             display: flex;
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
         }
 
-        input[type="text"] {
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid var(--glass-border);
-            color: white;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-family: 'Poppins', sans-serif;
-            outline: none;
-            font-size: 0.95em;
-            width: 110px;
-            text-align: center;
+        .label {
             font-weight: 600;
+            font-size: 0.8em;
             letter-spacing: 1px;
-        }
-
-        input[type="text"]:focus {
-            border-color: var(--primary);
-        }
-
-        button {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-family: 'Poppins', sans-serif;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(255, 71, 126, 0.4);
-            font-size: 0.95em;
-        }
-
-        button:hover {
-            background: var(--primary-hover);
-            transform: translateY(-2px);
+            text-transform: uppercase;
+            color: var(--text-dim);
         }
 
         #my-id-display {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-family: monospace;
-            font-size: 1.1em;
-            color: #00f2fe;
-            font-weight: bold;
-            letter-spacing: 1px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 9px;
+            font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 1.15em;
+            font-weight: 700;
+            letter-spacing: 4px;
             user-select: all;
         }
 
-        #status {
+        #join-input {
+            width: 112px;
+            text-align: center;
             font-weight: 600;
-            padding: 6px 12px;
-            border-radius: 20px;
-            background: rgba(0, 0, 0, 0.2);
-            font-size: 0.9em;
+            letter-spacing: 4px;
         }
 
-        #game-panel {
+        .count-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-size: 0.82em;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .count-chip svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-size: 0.82em;
+            color: var(--text-dim);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status.connecting .status-dot {
+            animation: blink 0.8s ease-in-out infinite;
+        }
+
+        .status.online {
+            color: var(--success);
+        }
+
+        .status.online .status-dot {
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0.25;
+            }
+        }
+
+        .me-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px 4px 4px;
+            border-radius: 30px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: border-color 0.25s;
+        }
+
+        .me-chip:hover {
+            border-color: var(--border-strong);
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.75em;
+            color: #0c0c0e;
+            background: #9aa0a6;
+            flex-shrink: 0;
+            transition: box-shadow 0.15s, transform 0.15s;
+        }
+
+        .avatar.speaking {
+            box-shadow: 0 0 0 3px var(--text-dim);
+            transform: scale(1.08);
+        }
+
+        .me-name {
+            font-weight: 600;
+            font-size: 0.85em;
+            max-width: 110px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .me-edit {
+            font-size: 0.72em;
+            color: var(--text-dim);
+        }
+
+        .call-bar {
+            padding: 10px;
+            display: grid;
+            grid-template-columns: 1.4fr repeat(6, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .ctl {
+            flex-direction: column;
+            gap: 4px;
+            padding: 10px 6px;
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border);
+            font-size: 0.74em;
+            --scan-line: var(--text-dim);
+        }
+
+        .ctl svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .ctl:hover {
+            background: var(--surface-2);
+            border-color: var(--border-strong);
+        }
+
+        .ctl.golive {
+            background: var(--accent);
+            color: var(--accent-text);
+            --scan-line: rgba(128, 128, 128, 0.9);
+        }
+
+        .ctl.golive:hover {
+            background: var(--accent-hover);
+        }
+
+        .ctl.golive.live {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .ctl.off {
+            background: var(--danger);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .ctl.active {
+            background: var(--success);
+            border-color: transparent;
+            color: #04170d;
+        }
+
+        .ctl.unavailable {
+            opacity: 0.4;
+        }
+
+        /* ---------------- Stage layout ---------------- */
+        .stage {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .col-main,
+        .col-side {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        /* ---------------- Live tiles ---------------- */
+        .live-box {
+            padding: 12px;
+        }
+
+        .live-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        #videos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            max-height: 520px;
+            overflow-y: auto;
+        }
+
+        #videos-empty {
+            text-align: center;
+            font-size: 0.85em;
+            color: var(--text-dim);
+            padding: 18px 8px;
+            line-height: 1.5;
+        }
+
+        #videos-empty.hidden {
+            display: none;
+        }
+
+        #videos:not(:has(.video-tile:nth-child(2))) .video-tile {
+            grid-column: 1 / -1;
+        }
+
+        .video-tile {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #0b0b0d;
+            box-shadow: 0 0 0 1px var(--border);
+            cursor: pointer;
+            animation: tileIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            transition: box-shadow 0.2s ease, transform 0.25s ease;
+        }
+
+        .video-tile.gone {
+            display: none;
+        }
+
+        .video-tile:hover {
+            transform: translateY(-2px);
+        }
+
+        .video-tile.pinned {
+            grid-column: 1 / -1;
+            order: -1;
+        }
+
+        .video-tile video {
             width: 100%;
-            max-width: 900px;
-            padding: 15px;
-            margin-bottom: 15px;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            background: #0b0b0d;
+        }
+
+        .video-tile video.mirrored {
+            transform: scaleX(-1);
+        }
+
+        .video-tile::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 2px;
+            z-index: 3;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+            box-shadow: 0 0 14px 3px rgba(255, 255, 255, 0.6);
+            opacity: 0;
+            pointer-events: none;
+            animation: tileScan 0.9s ease-in-out 0.1s both;
+        }
+
+        .video-tile.pinned::after {
+            animation: tileScan2 0.9s ease-in-out both;
+        }
+
+        .video-tile.speaking-ring::after {
+            animation: tileScanLoop 1.8s linear infinite;
+        }
+
+        @keyframes tileScan {
+            0% {
+                top: 0;
+                opacity: 1;
+            }
+
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes tileScan2 {
+            0% {
+                top: 0;
+                opacity: 1;
+            }
+
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes tileScanLoop {
+            0% {
+                top: 0;
+                opacity: 0;
+            }
+
+            10%,
+            90% {
+                opacity: 0.8;
+            }
+
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes tileIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.85) translateY(12px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .video-tile.speaking-ring {
+            box-shadow: 0 0 0 2px var(--ring-color, #fff), 0 0 22px var(--ring-color, #fff);
+        }
+
+        .tile-avatar {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 40%, #1f1f24, #0b0b0d);
+            z-index: 1;
+        }
+
+        .tile-avatar span {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #0c0c0e;
+            background: var(--pc, #9aa0a6);
+        }
+
+        .video-tile.cam-off .tile-avatar {
+            display: flex;
+        }
+
+        .name-tag {
+            position: absolute;
+            bottom: 6px;
+            left: 6px;
+            z-index: 4;
+            background: rgba(0, 0, 0, 0.68);
+            color: #fff;
+            padding: 3px 9px;
+            border-radius: 7px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            max-width: calc(100% - 12px);
+            pointer-events: none;
+        }
+
+        .name-tag .nt-text {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .name-tag .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: #9aa0a6;
+            transition: background 0.15s;
+        }
+
+        .name-tag .dot.speaking {
+            animation: dotPing 1.1s ease-out infinite;
+        }
+
+        @keyframes dotPing {
+            0% {
+                box-shadow: 0 0 0 0 currentColor;
+            }
+
+            100% {
+                box-shadow: 0 0 0 9px transparent;
+            }
+        }
+
+        .name-tag .mic-off-icon {
+            display: none;
+            width: 13px;
+            height: 13px;
+            color: #ff6b6b;
+            flex-shrink: 0;
+        }
+
+        .name-tag.muted .mic-off-icon {
+            display: block;
+        }
+
+        .waiting-text {
+            font-style: italic;
+            animation: blink 1.4s ease-in-out infinite;
+        }
+
+        .tile-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 5;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            opacity: 0;
+        }
+
+        .tile-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .tile-btn::after {
+            display: none;
+        }
+
+        .video-tile:hover .tile-btn {
+            opacity: 1;
+        }
+
+        .tile-btn:hover {
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        .hand-badge {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            z-index: 5;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #fff;
+            color: #0c0c0e;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: handWave 1.4s ease-in-out infinite;
+        }
+
+        .hand-badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .hand-badge.raised {
+            display: flex;
+        }
+
+        @keyframes handWave {
+
+            0%,
+            100% {
+                transform: rotate(-8deg);
+            }
+
+            50% {
+                transform: rotate(14deg);
+            }
+        }
+
+        .rec-badge {
+            position: absolute;
+            top: 6px;
+            left: 40px;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 7px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .rec-badge.active {
+            display: flex;
+        }
+
+        .rec-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        .video-tile:fullscreen,
+        .video-tile.is-fullscreen {
+            width: 100% !important;
+            height: 100% !important;
+            aspect-ratio: auto !important;
+            border-radius: 0;
+        }
+
+        .video-tile:fullscreen video,
+        .video-tile.is-fullscreen video {
+            object-fit: contain;
+            background: #000;
+        }
+
+        .video-tile:fullscreen .tile-btn,
+        .video-tile.is-fullscreen .tile-btn {
+            opacity: 1;
+        }
+
+        /* ---------------- Game panel ---------------- */
+        #game-panel {
+            padding: 16px;
             text-align: center;
             display: none;
         }
 
+        #game-panel h2 {
+            letter-spacing: 0.5px;
+        }
+
+        .game-sub {
+            margin: 6px 0 14px;
+            color: var(--text-dim);
+            font-size: 0.88em;
+        }
+
         .option-btn {
-            background: linear-gradient(135deg, #00c6ff, #0072ff);
-            font-size: 1em;
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border-strong);
+            font-size: 0.95em;
             padding: 10px 18px;
             margin: 4px;
-            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.4);
+            --scan-line: var(--text-dim);
+        }
+
+        .option-btn:hover {
+            background: var(--accent);
+            color: var(--accent-text);
         }
 
         #timer-display {
             font-size: 2.8em;
             font-weight: 800;
-            color: #00f2fe;
-            text-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
             margin: 8px 0;
             font-variant-numeric: tabular-nums;
+            letter-spacing: 2px;
         }
 
         #done-btn {
-            background: #00e676;
-            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.4);
-            font-size: 1.1em;
+            background: var(--success);
+            color: #04170d;
+            font-size: 1em;
             padding: 10px 24px;
-            margin: 8px;
+            margin: 8px 4px;
             display: none;
         }
 
         #done-btn:hover {
-            background: #00c853;
+            background: var(--success);
+            filter: brightness(1.08);
         }
 
         #game-rating {
             display: none;
         }
 
-        .star-btn {
-            background: #f1c40f;
-            color: #2c3e50;
-            font-size: 1.1em;
-            padding: 8px 12px;
-            margin: 4px;
-            box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);
-            border: none;
-            border-radius: 8px;
+        #game-wait {
+            display: none;
+            color: var(--text-dim);
+            font-size: 0.92em;
+            margin-top: 6px;
+        }
+
+        #rating-summary {
+            margin-top: 10px;
+            font-size: 0.9em;
             font-weight: 600;
-            cursor: pointer;
+            color: var(--text);
+            min-height: 1.4em;
         }
 
-        .main-container {
-            display: flex;
-            gap: 20px;
-            max-width: 900px;
-            width: 100%;
-            flex-wrap: wrap;
-            justify-content: center;
+        .star-btn {
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border-strong);
+            padding: 9px 14px;
+            margin: 3px;
+            --scan-line: var(--text-dim);
         }
 
+        .star-btn:hover {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        /* ---------------- Drawing board ---------------- */
         .canvas-container {
-            flex: 1;
-            min-width: 280px;
             display: flex;
             flex-direction: column;
             gap: 12px;
             align-items: center;
+            width: 100%;
         }
 
         .canvas-wrapper {
             position: relative;
             width: 100%;
-            max-width: 550px;
             aspect-ratio: 4 / 3;
         }
 
         canvas {
             background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 14px;
+            box-shadow: var(--shadow), 0 0 0 1px var(--border);
             cursor: crosshair;
             width: 100%;
             height: 100%;
             position: absolute;
             top: 0;
             left: 0;
+            touch-action: none;
+        }
+
+        canvas.locked {
+            cursor: not-allowed;
         }
 
         #revealed-image {
@@ -314,227 +1147,2300 @@
             left: 0;
             width: 100%;
             height: 100%;
-            border-radius: 12px;
+            border-radius: 14px;
             display: none;
             object-fit: contain;
             background: white;
             z-index: 10;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            box-shadow: var(--shadow);
+        }
+
+        .board-note {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            z-index: 9;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            pointer-events: none;
+        }
+
+        .board-note svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .board-note.show {
+            display: flex;
         }
 
         .canvas-tools {
             display: flex;
             gap: 10px;
-            padding: 12px;
+            padding: 10px 12px;
             align-items: center;
-            justify-content: center;
             width: 100%;
-            max-width: 550px;
             z-index: 11;
             flex-wrap: wrap;
         }
 
         input[type="color"] {
             -webkit-appearance: none;
+            appearance: none;
             border: none;
-            width: 35px;
-            height: 35px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             cursor: pointer;
             background: transparent;
+            flex-shrink: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
         }
 
         input[type="color"]::-webkit-color-swatch {
-            border: 2px solid white;
+            border: 2px solid var(--border-strong);
             border-radius: 50%;
+        }
+
+        input[type="color"]::-moz-color-swatch {
+            border: 2px solid var(--border-strong);
+            border-radius: 50%;
+        }
+
+        .presets {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .preset {
+            width: 22px;
+            height: 22px;
+            padding: 0;
+            border-radius: 50%;
+            border: 2px solid var(--border-strong);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+        }
+
+        .preset::after {
+            display: none;
+        }
+
+        .preset:hover {
+            transform: scale(1.25);
+        }
+
+        .preset.selected {
+            border-color: var(--text);
+            transform: scale(1.2);
         }
 
         input[type="range"] {
             width: 100px;
+            accent-color: var(--text);
         }
 
-        .chat-container {
-            width: 100%;
-            max-width: 550px;
+        .tool-spacer {
+            flex-grow: 1;
+        }
+
+        #eraser-btn.active,
+        #lock-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        /* ---------------- Side tabs: chat + players ---------------- */
+        .side-panel {
             display: flex;
             flex-direction: column;
-            padding: 15px;
-            height: 350px;
+            height: 420px;
+            padding: 12px;
         }
 
-        #chat-box {
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 3px;
+            border-radius: 12px;
+            background: var(--surface-2);
+            margin-bottom: 10px;
+        }
+
+        .tab {
+            background: transparent;
+            color: var(--text-dim);
+            padding: 8px 10px;
+            font-size: 0.8em;
+            --scan-line: var(--text-dim);
+        }
+
+        .tab:hover {
+            background: transparent;
+            color: var(--text);
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .tab-panel {
+            display: none;
+            flex: 1;
+            min-height: 0;
+            flex-direction: column;
+        }
+
+        .tab-panel.active {
+            display: flex;
+        }
+
+        #chat-box,
+        #player-list {
             flex-grow: 1;
+            min-height: 0;
             overflow-y: auto;
-            margin-bottom: 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
-            padding-right: 5px;
+            padding-right: 4px;
+            -webkit-overflow-scrolling: touch;
         }
 
-        #chat-box::-webkit-scrollbar {
+        #chat-box {
+            margin-bottom: 10px;
+        }
+
+        #chat-box::-webkit-scrollbar,
+        #player-list::-webkit-scrollbar,
+        #videos::-webkit-scrollbar {
             width: 6px;
         }
 
-        #chat-box::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
+        #chat-box::-webkit-scrollbar-thumb,
+        #player-list::-webkit-scrollbar-thumb,
+        #videos::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
             border-radius: 10px;
         }
 
-        #chat-box::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
+        #chat-box:empty::before {
+            content: "No messages yet";
+            margin: auto;
+            font-size: 0.8em;
+            color: var(--text-dim);
         }
 
         .message {
-            max-width: 85%;
+            position: relative;
+            overflow: hidden;
+            max-width: 90%;
             padding: 8px 12px;
-            border-radius: 16px;
+            border-radius: 14px;
             font-size: 0.85em;
-            word-wrap: break-word;
+            overflow-wrap: anywhere;
+            animation: chatIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .message::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 2px;
+            background: var(--scan);
+            box-shadow: 0 0 10px 2px var(--scan);
+            opacity: 0;
+            pointer-events: none;
+            animation: tileScan 0.7s ease-in-out both;
         }
 
         .msg-you {
             align-self: flex-end;
-            background: linear-gradient(135deg, #00c6ff, #0072ff);
-            color: white;
+            background: var(--accent);
+            color: var(--accent-text);
             border-bottom-right-radius: 4px;
+            animation-name: chatInMine;
         }
 
-        .msg-friend {
+        .msg-other {
             align-self: flex-start;
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border: 1px solid var(--glass-border);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
             border-bottom-left-radius: 4px;
+        }
+
+        .chat-name {
+            display: block;
+            font-size: 0.76em;
+            font-weight: 800;
+            margin-bottom: 1px;
         }
 
         .msg-sys {
             align-self: center;
-            background: transparent;
-            color: #f1c40f;
-            font-size: 0.8em;
-            font-weight: 600;
+            color: var(--text-dim);
+            font-size: 0.78em;
+            font-weight: 500;
             text-align: center;
+            animation: chatIn 0.35s ease;
         }
 
-        @media (min-width: 768px) {
-            .main-container {
-                flex-wrap: nowrap;
-                align-items: flex-start;
+        @keyframes chatIn {
+            from {
+                opacity: 0;
+                transform: translate(-14px, 8px) scale(0.96);
             }
 
-            .chat-container {
-                width: 320px;
-                height: 490px;
+            to {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+        }
+
+        @keyframes chatInMine {
+            from {
+                opacity: 0;
+                transform: translate(14px, 8px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        #chat-input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #chat-input.throttled {
+            border-color: var(--danger);
+            animation: throttlePulse 1s ease-in-out infinite;
+        }
+
+        @keyframes throttlePulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 2px var(--danger);
+            }
+
+            50% {
+                box-shadow: 0 0 0 2px transparent;
+            }
+        }
+
+        .slow-hint {
+            font-size: 11px;
+            color: var(--danger);
+            text-align: center;
+            height: 14px;
+            margin-top: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .slow-hint.visible {
+            opacity: 1;
+        }
+
+        .chat-tools {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 6px;
+        }
+
+        .player {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            animation: chatIn 0.3s ease;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .player:hover {
+            background: var(--surface-2);
+            border-color: var(--border);
+        }
+
+        .player .pname {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.86em;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .player .badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-dim);
+        }
+
+        .player .badges svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .player .badges .hand-on {
+            color: var(--text);
+            animation: handWave 1.4s ease-in-out infinite;
+        }
+
+        .player .badges .live-on {
+            color: var(--success);
+        }
+
+        .kick-btn {
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-dim);
+            border-color: var(--border);
+            --scan-line: var(--danger);
+        }
+
+        .kick-btn:hover {
+            background: var(--danger);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .kick-btn svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        /* ---------------- Modal ---------------- */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            animation: overlayIn 0.3s ease;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        @keyframes overlayIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-card {
+            position: relative;
+            overflow: hidden;
+            overflow-y: auto;
+            background: var(--surface-solid);
+            border: 1px solid var(--border-strong);
+            border-radius: 20px;
+            padding: 26px;
+            max-width: 480px;
+            width: 100%;
+            max-height: 92vh;
+            max-height: 92dvh;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+        }
+
+        .modal-card::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 3px;
+            background: var(--scan);
+            box-shadow: 0 0 14px 3px var(--scan), 0 0 40px 8px var(--scan-glow);
+            pointer-events: none;
+            animation: tileScan 1s ease-in-out 0.15s both;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-card h2 {
+            font-size: 1.5em;
+            letter-spacing: 0.2em;
+            margin-bottom: 14px;
+        }
+
+        .tips {
+            text-align: left;
+            margin: 0 0 18px 18px;
+            line-height: 1.55;
+            font-size: 0.88em;
+            color: var(--text-dim);
+        }
+
+        .tips li {
+            margin-bottom: 8px;
+        }
+
+        .tips strong {
+            color: var(--text);
+        }
+
+        .modal-card.edit .tips {
+            display: none;
+        }
+
+        .modal-label {
+            text-align: left;
+            font-size: 0.75em;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin: 4px 0 6px;
+        }
+
+        #pm-name {
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .swatches {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .swatch {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        .swatch::after {
+            display: none;
+        }
+
+        .swatch:hover {
+            transform: scale(1.18);
+        }
+
+        .swatch.selected {
+            border-color: var(--text);
+            transform: scale(1.15);
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.4);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .go-btn {
+            width: 100%;
+            padding: 12px 30px;
+            font-size: 1em;
+        }
+
+        /* ---------------- Toasts ---------------- */
+        #toast-container {
+            position: fixed;
+            bottom: calc(20px + env(safe-area-inset-bottom));
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 2500;
+            pointer-events: none;
+        }
+
+        .toast {
+            position: relative;
+            overflow: hidden;
+            background: var(--surface-solid);
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+            max-width: 300px;
+            animation: toastIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), toastOut 0.25s ease 2.6s forwards;
+        }
+
+        .toast::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 2px;
+            background: var(--scan);
+            box-shadow: 0 0 12px 3px var(--scan);
+            animation: toastScan 0.8s ease-in-out 0.1s both;
+        }
+
+        @keyframes toastScan {
+            0% {
+                left: 0;
+                opacity: 1;
+            }
+
+            100% {
+                left: 100%;
+                opacity: 0;
+            }
+        }
+
+        .toast.error {
+            background: var(--danger);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .toast.error::after {
+            background: #fff;
+            box-shadow: 0 0 12px 3px #fff;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes toastOut {
+            to {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+        }
+
+        /* ---------------- Touch ---------------- */
+        @media (hover: none) {
+            .tile-btn {
+                opacity: 1;
+                width: 34px;
+                height: 34px;
+            }
+
+            .video-tile:hover {
+                transform: none;
+            }
+
+            button:hover {
+                transform: none;
+            }
+        }
+
+        /* ---------------- Tablet + phone ---------------- */
+        @media (max-width: 900px) {
+            .stage {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .col-main,
+            .col-side {
+                display: contents;
+            }
+
+            .live-box {
+                order: 1;
+            }
+
+            #game-panel {
+                order: 2;
             }
 
             .canvas-container {
-                max-width: 550px;
+                order: 3;
+            }
+
+            .side-panel {
+                order: 4;
+                height: 380px;
+            }
+
+            #videos {
+                max-height: 440px;
+            }
+
+            .call-bar {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            .ctl.golive {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                font-size: 0.85em;
+            }
+
+            .ctl {
+                padding: 12px 6px;
+                min-height: 60px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .room-panel {
+                padding: 12px;
+            }
+
+            .room-panel .group:nth-child(1),
+            .room-panel .group:nth-child(2) {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            #join-input {
+                flex: 1;
+                width: auto;
+            }
+
+            #timer-display {
+                font-size: 2.3em;
+            }
+
+            .canvas-tools {
+                gap: 8px;
+            }
+
+            .presets {
+                flex: 1 1 100%;
+                order: 5;
+                justify-content: space-between;
+            }
+
+            .preset {
+                width: 26px;
+                height: 26px;
+            }
+
+            input[type="range"] {
+                width: 90px;
+            }
+
+            .modal-card {
+                padding: 20px;
+            }
+
+            #toast-container {
+                left: 12px;
+                right: 12px;
+                align-items: center;
+            }
+
+            .toast {
+                max-width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
             }
         }
     </style>
 </head>
 
 <body>
+    <script>try { var t = localStorage.getItem('screeble-theme'); if (t === 'white') document.documentElement.setAttribute('data-theme', 'white'); } catch (e) { }</script>
 
-    <div id="tutorial-modal">
-        <div class="tutorial-content">
-            <h2>Welcome to SCREEBLE! 🎨</h2>
-            <ul>
-                <li><strong>4-Digit Rooms:</strong> Share your 4-digit code or enter your friend's to connect instantly!
-                </li>
-                <li><strong>Teaching Mode:</strong> Free draw and chat together.</li>
-                <li><strong>Playing Mode:</strong> Roll for prompts, one draws, the other rates.</li>
-                <li><strong>Better Builder Mode:</strong> Both draw the same secret prompt, then swap & rate!</li>
+    <div id="scan"></div>
+    <div class="ambient-scan"></div>
+
+    <!-- Welcome + profile -->
+    <div id="profile-overlay" class="overlay">
+        <div class="modal-card" id="profile-card">
+            <h2 id="pm-title">WELCOME</h2>
+            <ul class="tips">
+                <li><strong>Rooms up to 100 players:</strong> share your 4-digit code, or enter a friend's to join
+                    their room.</li>
+                <li><strong>Go live:</strong> up to 8 people at a time can use camera, voice and screen share. Everyone
+                    else can still draw, chat and play.</li>
+                <li><strong>Teaching:</strong> everyone draws on one shared board.</li>
+                <li><strong>Playing:</strong> one person draws, everyone else rates.</li>
+                <li><strong>Better Builder:</strong> everyone draws the same secret prompt, then you swap and rate.</li>
             </ul>
-            <button class="tutorial-btn" onclick="closeTutorial()">Let's Play!</button>
+            <div class="modal-label">Your name</div>
+            <input type="text" id="pm-name" placeholder="Your name" maxlength="20" autocomplete="off">
+            <div class="modal-label">Your color</div>
+            <div class="swatches" id="pm-colors"></div>
+            <button class="go-btn" id="pm-go" onclick="saveProfile()">Let's Play</button>
         </div>
     </div>
 
-    <div class="header-container">
+    <header class="header-container">
         <h1>SCREEBLE</h1>
-        <select id="mode-select">
-            <option value="teach" selected>Teaching</option>
-            <option value="play">Playing</option>
-            <option value="builder">Better Builder</option>
-        </select>
-    </div>
+        <div class="header-right">
+            <div class="theme-switch" id="theme-switch" data-active="dark" role="group" aria-label="Theme">
+                <span class="theme-pill"></span>
+                <button type="button" data-t="dark" class="active" onclick="setTheme('dark')">Dark</button>
+                <button type="button" data-t="white" onclick="setTheme('white')">White</button>
+            </div>
+            <button class="help-btn ghost" onclick="openProfile(true)" title="How it works"
+                aria-label="How it works">?</button>
+            <select id="mode-select" aria-label="Game mode">
+                <option value="teach" selected>Teaching</option>
+                <option value="play">Playing</option>
+                <option value="builder">Better Builder</option>
+            </select>
+        </div>
+    </header>
 
-    <div class="glass-panel controls-panel">
-        <div class="control-group">
-            <span style="font-weight: 600; font-size: 0.9em;">Code:</span>
+    <!-- Room -->
+    <div class="panel room-panel rise">
+        <div class="group">
+            <span class="label">Room</span>
             <span id="my-id-display">----</span>
-            <button onclick="copyId()" style="padding: 6px 10px; font-size: 0.85em;">Copy</button>
+            <button class="small ghost" onclick="copyId(this)">Copy</button>
+            <button class="small ghost" id="invite-btn" onclick="copyInviteLink()"></button>
         </div>
-        <div class="control-group">
-            <input type="text" id="friend-id-input" maxlength="4" placeholder="4-digit">
-            <button id="connect-btn" style="padding: 8px 12px; font-size: 0.9em;">Connect</button>
+        <div class="group">
+            <input type="text" id="join-input" maxlength="4" placeholder="4-digit" inputmode="numeric"
+                autocomplete="off">
+            <button class="small" id="join-btn">Join</button>
+            <button class="small ghost" id="leave-btn" style="display:none"></button>
         </div>
-        <div id="status" style="color: #ffb703;">🔴 Offline</div>
-    </div>
-
-    <div id="game-panel" class="glass-panel">
-        <div id="game-setup">
-            <h2 id="setup-title" style="margin-bottom: 8px; font-size: 1.5em;">Play Mode</h2>
-            <p id="setup-desc" style="margin-bottom: 12px; color: #ccc; font-size: 0.9em;">Generate prompts. One draws,
-                the other rates!</p>
-            <button id="roll-prompts-btn" style="background: #ff9a44; font-size: 1em;">🎲 Roll Prompts</button>
-            <div id="options-container"
-                style="margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;"></div>
-        </div>
-
-        <div id="game-active" style="display: none;">
-            <h2 style="margin:0; font-size: 1.2em; color: #ccc;">Drawing: <span id="target-word"
-                    style="color: var(--primary); text-transform: uppercase;"></span></h2>
-            <div id="timer-display">03:00</div>
-            <button id="done-btn">✅ I'm Done!</button>
-            <button id="reset-game-btn"
-                style="background: rgba(255,255,255,0.2); font-size: 0.85em; padding: 6px 12px;">Cancel</button>
-        </div>
-
-        <div id="game-rating">
-            <h2 style="margin-bottom: 10px; color: #f1c40f; font-size: 1.3em;">Rate the Drawing!</h2>
-            <div>
-                <button class="star-btn" onclick="submitRating(1)">1 ⭐</button>
-                <button class="star-btn" onclick="submitRating(2)">2 ⭐</button>
-                <button class="star-btn" onclick="submitRating(3)">3 ⭐</button>
-                <button class="star-btn" onclick="submitRating(4)">4 ⭐</button>
-                <button class="star-btn" onclick="submitRating(5)">5 ⭐</button>
+        <div class="group">
+            <span class="count-chip" id="count-chip"></span>
+            <div id="status" class="status"><span class="status-dot"></span><span id="status-text">Offline</span></div>
+            <div class="me-chip" id="me-chip" onclick="openProfile(false)" title="Edit profile" role="button"
+                tabindex="0">
+                <div class="avatar" id="me-avatar">?</div>
+                <span class="me-name" id="me-name">Set name</span>
+                <span class="me-edit">Edit</span>
             </div>
         </div>
     </div>
 
-    <div class="main-container">
-        <div class="canvas-container">
-            <div class="canvas-wrapper">
-                <canvas id="screeble-board" width="600" height="450"></canvas>
-                <img id="revealed-image" src="" alt="Revealed Art">
+    <!-- Call controls -->
+    <div class="panel call-bar rise" style="animation-delay:.1s">
+        <button class="ctl golive" id="live-toggle" onclick="toggleLive()"></button>
+        <button class="ctl" id="mic-toggle" onclick="toggleMic()"></button>
+        <button class="ctl" id="cam-toggle" onclick="toggleCam()"></button>
+        <button class="ctl" id="share-toggle" onclick="toggleScreenShare()"></button>
+        <button class="ctl" id="mirror-toggle" onclick="toggleMirror()"></button>
+        <button class="ctl" id="hand-toggle" onclick="toggleHand()"></button>
+        <button class="ctl" id="record-toggle" onclick="toggleRecording()"></button>
+    </div>
+
+    <div class="stage rise" style="animation-delay:.2s">
+        <div class="col-main">
+            <!-- Game panel -->
+            <div id="game-panel" class="panel">
+                <div id="game-setup">
+                    <h2 id="setup-title" style="font-size: 1.25em;">Playing Mode</h2>
+                    <p id="setup-desc" class="game-sub">One person draws, everyone else rates.</p>
+                    <button id="roll-prompts-btn"></button>
+                    <div id="options-container"
+                        style="margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                    </div>
+                </div>
+
+                <div id="game-active" style="display: none;">
+                    <h2 style="font-size: 1.05em; color: var(--text-dim); font-weight: 500;">Drawing: <span
+                            id="target-word"
+                            style="color: var(--text); font-weight: 800; text-transform: uppercase;"></span>
+                    </h2>
+                    <div id="timer-display">03:00</div>
+                    <button id="done-btn"></button>
+                    <button id="reset-game-btn" class="ghost small">Cancel round</button>
+                </div>
+
+                <div id="game-rating">
+                    <h2 id="rating-title" style="margin-bottom: 10px; font-size: 1.15em;">Rate the drawing</h2>
+                    <div id="star-row"></div>
+                </div>
+                <div id="game-wait"></div>
+                <div id="rating-summary"></div>
             </div>
-            <div class="glass-panel canvas-tools">
-                <input type="color" id="color-picker" value="#000000">
-                <input type="range" id="brush-size" min="1" max="25" value="5">
-                <div style="flex-grow: 1;"></div>
-                <button id="clear-btn" style="background: #ef233c; padding: 6px 12px; font-size: 0.85em;">Trash</button>
+
+            <!-- Board -->
+            <div class="canvas-container">
+                <div class="canvas-wrapper">
+                    <canvas id="screeble-board" width="600" height="450"></canvas>
+                    <img id="revealed-image" src="" alt="Revealed drawing">
+                    <div class="board-note" id="board-note"></div>
+                </div>
+                <div class="panel canvas-tools">
+                    <input type="color" id="color-picker" value="#000000" aria-label="Brush color">
+                    <div class="presets" id="presets"></div>
+                    <input type="range" id="brush-size" min="1" max="25" value="5" aria-label="Brush size">
+                    <button class="small ghost" id="eraser-btn"></button>
+                    <div class="tool-spacer"></div>
+                    <button class="small ghost" id="lock-btn" style="display:none"></button>
+                    <button class="small ghost" id="save-btn"></button>
+                    <button class="small danger" id="clear-btn"></button>
+                </div>
             </div>
         </div>
 
-        <div class="glass-panel chat-container">
-            <div id="chat-box">
-                <div class="msg-sys">Welcome to SCREEBLE!</div>
+        <div class="col-side">
+            <!-- Live tiles -->
+            <div class="panel live-box">
+                <div class="live-head">
+                    <span class="label">On stage</span>
+                    <span class="count-chip" id="live-count">0/8</span>
+                </div>
+                <div id="videos">
+                    <div class="video-tile gone" id="tile-self">
+                        <video id="my-video" autoplay muted playsinline class="mirrored"></video>
+                        <div class="tile-avatar" id="my-tile-avatar"><span>?</span></div>
+                        <div class="name-tag" id="my-name-tag">
+                            <span class="dot" id="my-dot"></span>
+                            <span class="nt-text" id="my-tag-text">You</span>
+                        </div>
+                        <div class="hand-badge" id="my-hand-badge"></div>
+                        <div class="rec-badge" id="my-rec-badge"><span class="rec-dot"></span>REC</div>
+                        <button class="tile-btn" onclick="event.stopPropagation(); toggleFullscreen('self');"
+                            title="Fullscreen" aria-label="Fullscreen" id="my-fs-btn"></button>
+                    </div>
+                </div>
+                <div id="videos-empty">Nobody is live yet. Press Go live to share your camera and voice with up to 7
+                    others.</div>
             </div>
-            <div style="display: flex; gap: 8px;">
-                <input type="text" id="chat-input" placeholder="Message..."
-                    style="flex-grow: 1; width: auto; text-align: left; font-weight: normal; letter-spacing: normal;"
-                    maxlength="200">
-                <button id="send-btn" style="padding: 8px 14px;">Send</button>
+
+            <!-- Chat + players -->
+            <div class="panel side-panel">
+                <div class="tabs" role="tablist">
+                    <button class="tab active" id="tab-chat-btn" role="tab" onclick="showTab('chat')">Chat</button>
+                    <button class="tab" id="tab-players-btn" role="tab" onclick="showTab('players')">Players</button>
+                </div>
+                <div class="tab-panel active" id="tab-chat">
+                    <div id="chat-box"></div>
+                    <div class="chat-input-row">
+                        <input type="text" id="chat-input" placeholder="Message..." maxlength="200" autocomplete="off">
+                        <button id="send-btn" style="padding: 8px 16px;">Send</button>
+                    </div>
+                    <div class="slow-hint" id="slow-hint">Slow down: 1 character per second</div>
+                    <div class="chat-tools">
+                        <button class="small ghost" id="transcript-btn" style="padding:4px 10px;font-size:.75em;">
+                        </button>
+                    </div>
+                </div>
+                <div class="tab-panel" id="tab-players">
+                    <div id="player-list"></div>
+                </div>
             </div>
         </div>
     </div>
+
+    <div id="toast-container"></div>
 
     <script>
-        function closeTutorial() { document.getElementById('tutorial-modal').style.display = 'none'; }
+        /* =========================================================
+           SCREEBLE
+           - Rooms of up to 100 players. The person who owns the room
+             code is the host; players connect to the host, who relays
+             chat, drawing and game messages (star layout).
+           - Camera / voice / screen share for up to 8 people "on stage"
+             at a time (a full video mesh of 100 is not possible in a
+             browser). Everyone else draws, chats and plays.
+           - Teaching / Playing / Better Builder games for any room size.
+           ========================================================= */
 
+        const $ = id => document.getElementById(id);
+
+        const MAX_PLAYERS = 100;
+        const MAX_LIVE = 8;
+        const GAME_SECONDS = 180;
+
+        /* ---------- Icons (inline SVG, no emojis) ---------- */
+        const ICON = {
+            mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+            micOff: '<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="22"/>',
+            cam: '<path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+            camOff: '<path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/>',
+            screen: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+            mirror: '<path d="M12 3v18"/><path d="M8 7L3 12l5 5V7z"/><path d="M16 7l5 5-5 5V7z"/>',
+            hand: '<path d="M18 11V6a2 2 0 0 0-4 0v1M14 6V4a2 2 0 0 0-4 0v2M10 6.5V5a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+            rec: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+            stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+            full: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+            link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+            download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+            eraser: '<path d="M20 20H7L3 16a2 2 0 0 1 0-2.83l9.17-9.17a2 2 0 0 1 2.83 0l5 5a2 2 0 0 1 0 2.83L12 20"/>',
+            trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+            dice: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/>',
+            check: '<polyline points="20 6 9 17 4 12"/>',
+            star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+            users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+            x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+            logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+            lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+            unlock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+            live: '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>',
+            crown: '<path d="M2 20h20M4 20L2 7l6 5 4-8 4 8 6-5-2 13"/>'
+        };
+
+        function icon(name) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + '</svg>';
+        }
+
+        function setBtn(id, iconName, label) {
+            $(id).innerHTML = icon(iconName) + (label ? '<span>' + label + '</span>' : '');
+        }
+
+        function initButtonIcons() {
+            setBtn('live-toggle', 'live', 'Go live');
+            setBtn('mic-toggle', 'mic', 'Mic');
+            setBtn('cam-toggle', 'cam', 'Camera');
+            setBtn('share-toggle', 'screen', 'Share');
+            setBtn('mirror-toggle', 'mirror', 'Mirror');
+            setBtn('hand-toggle', 'hand', 'Raise');
+            setBtn('record-toggle', 'rec', 'Record');
+            setBtn('invite-btn', 'link', 'Invite');
+            setBtn('leave-btn', 'logout', 'Leave');
+            setBtn('eraser-btn', 'eraser', 'Eraser');
+            setBtn('lock-btn', 'lock', 'Lock board');
+            setBtn('save-btn', 'download', 'Save');
+            setBtn('clear-btn', 'trash', 'Clear');
+            setBtn('transcript-btn', 'download', 'Transcript');
+            setBtn('roll-prompts-btn', 'dice', 'Roll prompts');
+            setBtn('done-btn', 'check', "I'm done");
+            $('my-fs-btn').innerHTML = icon('full');
+            $('my-hand-badge').innerHTML = icon('hand');
+            const row = $('star-row');
+            for (let i = 1; i <= 5; i++) {
+                const b = document.createElement('button');
+                b.className = 'star-btn';
+                b.innerHTML = icon('star') + '<span>' + i + '</span>';
+                b.onclick = () => submitRating(i);
+                row.appendChild(b);
+            }
+            $('count-chip').innerHTML = icon('users') + '<span id="count-text">1/' + MAX_PLAYERS + '</span>';
+        }
+        initButtonIcons();
+
+        /* ---------- Toasts, scan sweep, ripples, sounds ---------- */
+        function showToast(message, kind) {
+            const el = document.createElement('div');
+            el.className = 'toast' + (kind ? ' ' + kind : '');
+            el.textContent = message;
+            $('toast-container').appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        const scanEl = $('scan');
+        function runScan() {
+            scanEl.className = '';
+            void scanEl.offsetWidth;
+            scanEl.classList.add('sweep');
+            setTimeout(() => { scanEl.className = ''; }, 950);
+        }
+        window.addEventListener('load', runScan);
+
+        document.addEventListener('pointerdown', e => {
+            const btn = e.target.closest('button');
+            if (!btn || btn.matches('.tile-btn, .preset, .swatch, .theme-switch button')) return;
+            const rect = btn.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height) * 2;
+            const r = document.createElement('span');
+            r.className = 'ripple';
+            r.style.width = r.style.height = size + 'px';
+            r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            btn.appendChild(r);
+            setTimeout(() => r.remove(), 650);
+            if (btn.classList.contains('ctl') && btn.animate) {
+                btn.animate(
+                    [{ transform: 'scale(1)' }, { transform: 'scale(0.92)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }],
+                    { duration: 360, easing: 'ease-out' }
+                );
+            }
+        });
+
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const C = window.AudioContext || window.webkitAudioContext;
+                if (C) audioCtx = new C();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration, volume) {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(volume || 0.07, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) { /* audio not available */ }
+        }
+        function playJoinSound() { playTone(660, 0.16); setTimeout(() => playTone(880, 0.16), 80); }
+        function playLeaveSound() { playTone(440, 0.18); setTimeout(() => playTone(300, 0.22), 80); }
+        function playChatSound() { playTone(950, 0.07, 0.04); }
+        function playHandSound() { playTone(740, 0.12, 0.05); }
+
+        /* ---------- Theme: Dark / White ---------- */
+        function applyTheme(t) {
+            document.documentElement.setAttribute('data-theme', t);
+            $('theme-switch').dataset.active = t;
+            document.querySelectorAll('.theme-switch button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', t === 'white' ? '#f4f4f5' : '#09090b');
+        }
+
+        function setTheme(t) {
+            if (document.documentElement.getAttribute('data-theme') === t) return;
+            runScan();
+            setTimeout(() => {
+                applyTheme(t);
+                try { localStorage.setItem('screeble-theme', t); } catch (e) { }
+            }, 420);
+        }
+
+        (function restoreTheme() {
+            let t = 'dark';
+            try { t = localStorage.getItem('screeble-theme') === 'white' ? 'white' : 'dark'; } catch (e) { }
+            applyTheme(t);
+        })();
+
+        /* ---------- Profile ---------- */
+        const COLORS = ['#8ab4f8', '#f28b82', '#81c995', '#fdd663', '#c58af9', '#78d9ec', '#fcad70', '#e8eaed'];
+        const HEX = /^#[0-9a-f]{6}$/i;
+        let me = { name: '', color: COLORS[0] };
+        let firstVisit = true;
+
+        try {
+            const saved = JSON.parse(localStorage.getItem('screeble-profile') || 'null');
+            if (saved && typeof saved.name === 'string' && saved.name.trim()) {
+                me.name = saved.name.slice(0, 20);
+                if (COLORS.includes(saved.color)) me.color = saved.color;
+                firstVisit = false;
+            }
+        } catch (e) { }
+
+        function safeColor(c) { return (typeof c === 'string' && HEX.test(c)) ? c : '#9aa0a6'; }
+        function safeName(n, fallback) { return (typeof n === 'string' && n.trim()) ? n.trim().slice(0, 20) : fallback; }
+        function initials(name) {
+            if (!name) return '?';
+            return name.trim().split(/\s+/).map(w => w[0].toUpperCase()).slice(0, 2).join('');
+        }
+
+        function buildSwatches() {
+            const wrap = $('pm-colors');
+            wrap.innerHTML = '';
+            COLORS.forEach((c, i) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'swatch' + (c === me.color ? ' selected' : '');
+                b.style.background = c;
+                b.style.animationDelay = (i * 0.05) + 's';
+                b.setAttribute('aria-label', 'Color ' + (i + 1));
+                b.onclick = () => {
+                    wrap.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+                    b.classList.add('selected');
+                    me.color = c;
+                };
+                wrap.appendChild(b);
+            });
+        }
+
+        function openProfile(withTips) {
+            $('profile-card').classList.toggle('edit', !withTips);
+            $('pm-title').textContent = withTips ? 'WELCOME' : 'YOUR PROFILE';
+            $('pm-go').textContent = withTips ? "Let's Play" : 'Save';
+            $('pm-name').value = me.name;
+            buildSwatches();
+            $('profile-overlay').classList.remove('hidden');
+            runScan();
+            setTimeout(() => $('pm-name').focus(), 400);
+        }
+
+        function saveProfile() {
+            const name = $('pm-name').value.trim();
+            if (!name) { showToast('Enter a name first', 'error'); return; }
+            me.name = name.slice(0, 20);
+            try { localStorage.setItem('screeble-profile', JSON.stringify(me)); } catch (e) { }
+            $('profile-overlay').classList.add('hidden');
+            runScan();
+            const ctx = getAudioCtx();
+            if (ctx && ctx.state === 'suspended') ctx.resume();
+            updateProfileUI();
+            if (myId) emit({ type: 'profile', name: me.name, color: me.color });
+            tryAutoJoin();
+        }
+
+        $('pm-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveProfile(); });
+        function closeProfileIfAllowed() { if (me.name) $('profile-overlay').classList.add('hidden'); }
+        $('profile-overlay').addEventListener('click', e => { if (e.target === $('profile-overlay')) closeProfileIfAllowed(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProfileIfAllowed(); });
+        $('me-chip').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openProfile(false); });
+
+        function updateProfileUI() {
+            $('me-name').textContent = me.name || 'Set name';
+            const av = $('me-avatar');
+            av.textContent = initials(me.name);
+            av.style.background = me.color;
+            $('my-tag-text').textContent = (me.name || 'You') + ' (You)';
+            $('my-tile-avatar').firstElementChild.textContent = initials(me.name);
+            $('tile-self').style.setProperty('--pc', me.color);
+            const self = roster.get(myId);
+            if (self) { self.name = me.name || 'You'; self.color = me.color; renderPlayers(); }
+        }
+
+        /* =========================================================
+           ROOM STATE
+           ========================================================= */
+        let peer = null, myId = '', myCode = '';
+        let role = 'host';                 // 'host' = owns this room, 'player' = joined someone else's
+        let hostId = '';
+        let hostConn = null;               // player -> host connection
+        const conns = new Map();           // host: playerId -> connection
+        const roster = new Map();          // everyone: id -> {id,name,color,hand,live,mic,cam}
+        let liveIds = [];
+        let boardLocked = false;
+        let hostGame = null;               // host only: authoritative game state
+        let pendingInvite = null;
+        let joinTimer = null;
+        let lastNoRoomToast = 0;
+
+        function pub(p) { return { id: p.id, name: p.name, color: p.color, hand: !!p.hand, live: !!p.live, mic: p.mic !== false, cam: p.cam !== false }; }
+
+        function resetRoomState() {
+            conns.forEach(c => { try { c.close(); } catch (e) { } });
+            conns.clear();
+            roster.clear();
+            liveIds = [];
+            boardLocked = false;
+            hostGame = null;
+            hostConn = null;
+            role = 'host';
+            hostId = myId;
+            closeAllMedia();
+            if (localStream) stopMedia();
+            if (myId) roster.set(myId, { id: myId, name: me.name || 'You', color: me.color, hand: handRaised, live: false, mic: true, cam: true });
+            isLive = false;
+            pendingGoLive = false;
+            resetGameUI();
+            updateRoomUI();
+            renderPlayers();
+            updateCallBar();
+        }
+
+        function updateRoomUI() {
+            const n = roster.size;
+            const t = $('count-text');
+            if (t) t.textContent = n + '/' + MAX_PLAYERS;
+            $('tab-players-btn').textContent = 'Players (' + n + ')';
+            $('live-count').textContent = liveIds.length + '/' + MAX_LIVE;
+            $('leave-btn').style.display = role === 'player' ? '' : 'none';
+            $('join-btn').style.display = role === 'player' ? 'none' : '';
+            $('join-input').style.display = role === 'player' ? 'none' : '';
+            $('lock-btn').style.display = role === 'host' ? '' : 'none';
+            const lock = $('lock-btn');
+            lock.classList.toggle('active', boardLocked);
+            setBtn('lock-btn', boardLocked ? 'lock' : 'unlock', boardLocked ? 'Board locked' : 'Lock board');
+            $('screeble-board').classList.toggle('locked', !canDrawLocal());
+            $('videos-empty').classList.toggle('hidden', liveIds.length > 0);
+            if (!peer || !peer.open) setStatus('offline');
+            else if (role === 'player') setStatus('online', 'In room');
+            else setStatus('online', n > 1 ? 'Hosting' : 'Ready');
+        }
+
+        function setStatus(state, text) {
+            const el = $('status');
+            el.className = 'status ' + (state === 'online' ? 'online' : state === 'connecting' ? 'connecting' : 'offline');
+            $('status-text').textContent = text || (state === 'connecting' ? 'Connecting...' : state === 'online' ? 'Online' : 'Offline');
+        }
+
+        /* ---------- Players tab ---------- */
+        let renderQueued = false;
+        function renderPlayers() {
+            if (renderQueued) return;
+            renderQueued = true;
+            requestAnimationFrame(() => { renderQueued = false; doRenderPlayers(); });
+        }
+
+        function doRenderPlayers() {
+            const list = $('player-list');
+            list.innerHTML = '';
+            const arr = [...roster.values()].sort((a, b) => {
+                const wa = (a.id === hostId ? 0 : a.hand ? 1 : a.live ? 2 : 3);
+                const wb = (b.id === hostId ? 0 : b.hand ? 1 : b.live ? 2 : 3);
+                return wa - wb;
+            });
+            arr.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'player';
+                const av = document.createElement('div');
+                av.className = 'avatar';
+                av.style.background = safeColor(p.color);
+                av.textContent = initials(p.name);
+                const nm = document.createElement('div');
+                nm.className = 'pname';
+                nm.textContent = p.name + (p.id === myId ? ' (you)' : '');
+                const badges = document.createElement('div');
+                badges.className = 'badges';
+                if (p.id === hostId) { const b = document.createElement('span'); b.title = 'Host'; b.innerHTML = icon('crown'); badges.appendChild(b); }
+                if (p.hand) { const b = document.createElement('span'); b.className = 'hand-on'; b.title = 'Hand raised'; b.innerHTML = icon('hand'); badges.appendChild(b); }
+                if (p.live) { const b = document.createElement('span'); b.className = 'live-on'; b.title = 'On stage'; b.innerHTML = icon('live'); badges.appendChild(b); }
+                row.append(av, nm, badges);
+                if (role === 'host' && p.id !== myId) {
+                    const k = document.createElement('button');
+                    k.className = 'kick-btn';
+                    k.title = 'Remove player';
+                    k.setAttribute('aria-label', 'Remove ' + p.name);
+                    k.innerHTML = icon('x');
+                    k.onclick = () => kickPlayer(p.id);
+                    row.appendChild(k);
+                }
+                list.appendChild(row);
+            });
+            updateRoomUI();
+        }
+
+        function showTab(which) {
+            ['chat', 'players'].forEach(t => {
+                $('tab-' + t).classList.toggle('active', t === which);
+                $('tab-' + t + '-btn').classList.toggle('active', t === which);
+            });
+        }
+
+        /* =========================================================
+           NETWORK: PeerJS, host hub + players
+           ========================================================= */
+        function randomCode() { return String(Math.floor(1000 + Math.random() * 9000)); }
+
+        function initPeer() {
+            myCode = randomCode();
+            peer = new Peer('screeble_' + myCode);
+
+            peer.on('open', id => {
+                $('my-id-display').textContent = myCode;
+                if (myId === id) { updateRoomUI(); return; }   // same id after a reconnect: keep the room as it is
+                myId = id;
+                resetRoomState();
+                updateProfileUI();
+                const room = new URLSearchParams(location.search).get('room');
+                if (room && /^\d{4}$/.test(room) && room !== myCode) {
+                    pendingInvite = room;
+                    $('join-input').value = room;
+                }
+                tryAutoJoin();
+            });
+
+            peer.on('error', err => {
+                if (err.type === 'unavailable-id') {
+                    try { peer.destroy(); } catch (e) { }
+                    myId = '';
+                    initPeer();
+                } else if (err.type === 'peer-unavailable') {
+                    if (Date.now() - lastNoRoomToast > 1500) showToast('No room found with that code', 'error');
+                    lastNoRoomToast = Date.now();
+                    cancelJoinAttempt();
+                } else {
+                    console.error('Peer error:', err);
+                    showToast('Connection error: ' + err.type, 'error');
+                }
+            });
+
+            peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
+            peer.on('connection', onIncomingConnection);
+            peer.on('call', onIncomingCall);
+        }
+
+        function tryAutoJoin() {
+            if (pendingInvite && me.name && peer && peer.open && role === 'host' && roster.size === 1) {
+                const code = pendingInvite;
+                pendingInvite = null;
+                joinRoom(code);
+            }
+        }
+
+        /* ----- host side ----- */
+        function onIncomingConnection(conn) {
+            if (role !== 'host') {
+                conn.on('open', () => { conn.send({ type: 'busy' }); setTimeout(() => conn.close(), 300); });
+                return;
+            }
+            conn.on('data', data => {
+                if (conns.get(conn.peer) === conn) hostHandle(conn.peer, data);
+                else if (data && data.type === 'join') hostAcceptJoin(conn, data);
+            });
+            conn.on('close', () => hostPlayerLeft(conn.peer, conn));
+            conn.on('error', () => hostPlayerLeft(conn.peer, conn));
+        }
+
+        function hostAcceptJoin(conn, data) {
+            if (roster.size >= MAX_PLAYERS) {
+                conn.send({ type: 'full', max: MAX_PLAYERS });
+                setTimeout(() => conn.close(), 300);
+                return;
+            }
+            if (conns.has(conn.peer)) { try { conns.get(conn.peer).close(); } catch (e) { } }
+            const p = { id: conn.peer, name: safeName(data.name, 'Player'), color: safeColor(data.color), hand: false, live: false, mic: true, cam: true };
+            roster.set(p.id, p);
+            conns.set(p.id, conn);
+            conn.send({
+                type: 'welcome', id: p.id, hostId: myId, max: MAX_PLAYERS,
+                roster: [...roster.values()].map(pub), live: liveIds.slice(), locked: boardLocked,
+                board: boardSnapshot(), game: gameBrief()
+            });
+            broadcast({ type: 'player_join', player: pub(p) }, p.id);
+            applyMessage({ type: 'player_join', player: pub(p) });
+        }
+
+        function hostPlayerLeft(id, conn) {
+            if (conns.get(id) !== conn) return;
+            conns.delete(id);
+            const p = roster.get(id);
+            roster.delete(id);
+            const wasLive = liveIds.includes(id);
+            liveIds = liveIds.filter(x => x !== id);
+            announce({ type: 'player_leave', id, name: p ? p.name : 'Player' });
+            if (wasLive) announce({ type: 'live', ids: liveIds.slice() });
+            hostGameMemberLeft(id);
+        }
+
+        function kickPlayer(id) {
+            const c = conns.get(id);
+            if (!c) return;
+            try { c.send({ type: 'kicked' }); } catch (e) { }
+            setTimeout(() => { try { c.close(); } catch (e) { } hostPlayerLeft(id, c); }, 250);
+        }
+
+        function broadcast(msg, skipId) {
+            conns.forEach((c, id) => { if (id !== skipId && c.open) c.send(msg); });
+        }
+
+        function sendTo(id, msg) {
+            if (id === myId) { applyMessage(msg); return; }
+            const c = conns.get(id);
+            if (c && c.open) c.send(msg);
+        }
+
+        // host -> everyone, including the host's own screen
+        function announce(msg) { broadcast(msg); applyMessage(msg); }
+
+        function boardSnapshot() {
+            if (hostGame && hostGame.type === 'builder') return null;
+            try { return canvas.toDataURL('image/jpeg', 0.8); } catch (e) { return null; }
+        }
+
+        function gameBrief() {
+            if (!hostGame) return null;
+            const d = roster.get(hostGame.drawerId);
+            return { gameType: hostGame.type, word: hostGame.word, drawerName: d ? d.name : '', phase: hostGame.phase };
+        }
+
+        function canPlayerDraw(id) {
+            if (hostGame) {
+                if (hostGame.type === 'play') return id === hostGame.drawerId;
+                if (hostGame.type === 'builder') return false;
+            }
+            if (boardLocked) return id === myId;
+            return true;
+        }
+
+        function cleanSegs(segs) {
+            if (!Array.isArray(segs)) return [];
+            const out = [];
+            for (const s of segs.slice(0, 200)) {
+                if (!Array.isArray(s) || s.length < 6) continue;
+                const n = [Number(s[0]), Number(s[1]), Number(s[2]), Number(s[3]), Number(s[5])];
+                if (!n.every(Number.isFinite)) continue;
+                out.push([n[0], n[1], n[2], n[3], safeColor(s[4]), Math.min(60, Math.max(1, n[4]))]);
+            }
+            return out;
+        }
+
+        // every message a player (or the host) sends lands here; the host validates, applies and relays
+        function hostHandle(fromId, msg) {
+            if (!msg || typeof msg !== 'object') return;
+            const p = roster.get(fromId);
+            if (!p) return;
+            const self = fromId === myId;
+            const relay = m => { m.from = fromId; if (!self) applyMessage(m); broadcast(m, fromId); };
+
+            switch (msg.type) {
+                case 'chat': {
+                    const text = String(msg.text || '').slice(0, 500);
+                    if (text.trim()) relay({ type: 'chat', text });
+                    break;
+                }
+                case 'draw': {
+                    if (!canPlayerDraw(fromId)) return;
+                    const segs = cleanSegs(msg.segs);
+                    if (segs.length) relay({ type: 'draw', segs });
+                    break;
+                }
+                case 'clear':
+                    if (canPlayerDraw(fromId)) relay({ type: 'clear' });
+                    break;
+                case 'profile':
+                    p.name = safeName(msg.name, p.name);
+                    p.color = safeColor(msg.color);
+                    relay({ type: 'profile', name: p.name, color: p.color });
+                    break;
+                case 'hand':
+                    p.hand = !!msg.raised;
+                    relay({ type: 'hand', raised: p.hand });
+                    break;
+                case 'state':
+                    p.mic = msg.mic !== false;
+                    p.cam = msg.cam !== false;
+                    relay({ type: 'state', mic: p.mic, cam: p.cam });
+                    break;
+                case 'go_live':
+                    if (!liveIds.includes(fromId)) {
+                        if (liveIds.length >= MAX_LIVE) { sendTo(fromId, { type: 'live_denied' }); break; }
+                        liveIds.push(fromId);
+                        p.live = true;
+                        announce({ type: 'live', ids: liveIds.slice() });
+                    }
+                    break;
+                case 'leave_live':
+                    if (liveIds.includes(fromId)) {
+                        liveIds = liveIds.filter(x => x !== fromId);
+                        p.live = false;
+                        p.mic = true; p.cam = true;
+                        announce({ type: 'live', ids: liveIds.slice() });
+                    }
+                    break;
+                case 'start_game': hostStartGame(fromId, msg); break;
+                case 'done': hostDone(fromId); break;
+                case 'builder_image': hostBuilderImage(fromId, msg.image); break;
+                case 'rate': hostRate(fromId, msg); break;
+                case 'cancel_game': hostCancelGame(fromId); break;
+            }
+        }
+
+        /* ----- player side ----- */
+        function joinRoom(code) {
+            if (!peer || !peer.open) { showToast('Still getting your room ready...', 'error'); return; }
+            if (!/^\d{4}$/.test(code)) { showToast('Please enter a valid 4-digit code', 'error'); return; }
+            if (code === myCode) { showToast("That's your own room code", 'error'); return; }
+            if (!me.name) { pendingInvite = code; openProfile(true); return; }
+            if (role === 'player' || hostConn) { showToast('Leave your current room first', 'error'); return; }
+            if (roster.size > 1) { showToast('You are hosting players. Remove them first, or ask them to leave.', 'error'); return; }
+
+            setStatus('connecting');
+            const conn = peer.connect('screeble_' + code, { reliable: true });
+            hostConn = conn;
+            conn.on('open', () => conn.send({ type: 'join', name: me.name, color: me.color }));
+            conn.on('data', onHostMessage);
+            conn.on('close', () => { if (hostConn === conn) onHostGone(); });
+            conn.on('error', () => { if (hostConn === conn) onHostGone(); });
+            clearTimeout(joinTimer);
+            joinTimer = setTimeout(() => {
+                if (hostConn === conn && role !== 'player') {
+                    showToast('Could not reach that room', 'error');
+                    cancelJoinAttempt();
+                }
+            }, 12000);
+        }
+
+        function cancelJoinAttempt() {
+            clearTimeout(joinTimer);
+            if (role !== 'player') {
+                try { if (hostConn) hostConn.close(); } catch (e) { }
+                hostConn = null;
+                updateRoomUI();
+            }
+        }
+
+        function onHostMessage(m) {
+            if (!m || typeof m !== 'object') return;
+            switch (m.type) {
+                case 'welcome': {
+                    clearTimeout(joinTimer);
+                    role = 'player';
+                    hostId = String(m.hostId || '');
+                    roster.clear();
+                    (Array.isArray(m.roster) ? m.roster : []).slice(0, MAX_PLAYERS).forEach(p => {
+                        if (p && typeof p.id === 'string') roster.set(p.id, { id: p.id, name: safeName(p.name, 'Player'), color: safeColor(p.color), hand: !!p.hand, live: !!p.live, mic: p.mic !== false, cam: p.cam !== false });
+                    });
+                    liveIds = Array.isArray(m.live) ? m.live.filter(x => typeof x === 'string') : [];
+                    boardLocked = !!m.locked;
+                    if (typeof m.board === 'string' && m.board.startsWith('data:image/')) {
+                        const img = new Image();
+                        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        img.src = m.board;
+                    }
+                    const host = roster.get(hostId);
+                    addChatMessage('sys', 'You joined ' + (host ? host.name : 'the') + "'s room");
+                    if (m.game) addChatMessage('sys', 'A round is in progress. You can join the next one.');
+                    showToast('Joined the room', 'success');
+                    playJoinSound();
+                    runScan();
+                    updateRoomUI();
+                    renderPlayers();
+                    reconcileMedia();
+                    break;
+                }
+                case 'full': showToast('That room is full (' + (Number(m.max) || MAX_PLAYERS) + ' players)', 'error'); cancelJoinAttempt(); break;
+                case 'busy': showToast('That player is in another room right now', 'error'); cancelJoinAttempt(); break;
+                case 'kicked': showToast('You were removed from the room', 'error'); leaveRoom(true); break;
+                default: applyMessage(m);
+            }
+        }
+
+        function onHostGone() {
+            const wasPlayer = role === 'player';
+            clearTimeout(joinTimer);
+            resetRoomState();
+            if (wasPlayer) {
+                addChatMessage('sys', 'The host left, so the room closed.');
+                showToast('The host left. Room closed.', 'error');
+                playLeaveSound();
+            } else {
+                setStatus('offline');
+            }
+        }
+
+        function leaveRoom(silent) {
+            const c = hostConn;
+            hostConn = null;
+            try { if (c) c.close(); } catch (e) { }
+            resetRoomState();
+            if (!silent) { addChatMessage('sys', 'You left the room.'); showToast('You left the room'); }
+            runScan();
+        }
+
+        $('join-btn').addEventListener('click', () => joinRoom($('join-input').value.trim()));
+        $('join-input').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom($('join-input').value.trim()); });
+        $('join-input').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+        $('leave-btn').addEventListener('click', () => leaveRoom(false));
+
+        // send something to the room (host handles it itself, players hand it to the host)
+        function emit(msg) {
+            if (role === 'host') hostHandle(myId, msg);
+            else if (hostConn && hostConn.open) hostConn.send(msg);
+        }
+
+        /* ---------- Messages from the room, applied on every screen ---------- */
+        function nameOf(id) { const p = roster.get(id); return p ? p.name : 'Player'; }
+
+        function applyMessage(m) {
+            switch (m.type) {
+                case 'chat': {
+                    if (m.from === myId) break;
+                    const p = roster.get(m.from);
+                    addChatMessage('other', String(m.text || '').slice(0, 500), p ? p.name : 'Player', p ? p.color : '#9aa0a6');
+                    playChatSound();
+                    break;
+                }
+                case 'draw':
+                    if (m.from === myId) break;
+                    cleanSegs(m.segs).forEach(s => drawLine(s[0], s[1], s[2], s[3], s[4], s[5]));
+                    break;
+                case 'clear': if (m.from !== myId) clearCanvas(); break;
+                case 'profile': {
+                    if (m.from === myId) break;
+                    const p = roster.get(m.from);
+                    if (p) { p.name = safeName(m.name, p.name); p.color = safeColor(m.color); }
+                    refreshTile(m.from);
+                    renderPlayers();
+                    break;
+                }
+                case 'hand': {
+                    const p = roster.get(m.from);
+                    if (p) p.hand = !!m.raised;
+                    if (m.from !== myId && m.raised) { playHandSound(); addChatMessage('sys', nameOf(m.from) + ' raised a hand'); }
+                    refreshTile(m.from);
+                    renderPlayers();
+                    break;
+                }
+                case 'state': {
+                    const p = roster.get(m.from);
+                    if (p) { p.mic = m.mic !== false; p.cam = m.cam !== false; }
+                    refreshTile(m.from);
+                    break;
+                }
+                case 'player_join': {
+                    const p = m.player;
+                    if (!p || typeof p.id !== 'string') break;
+                    roster.set(p.id, { id: p.id, name: safeName(p.name, 'Player'), color: safeColor(p.color), hand: !!p.hand, live: !!p.live, mic: p.mic !== false, cam: p.cam !== false });
+                    if (p.id !== myId) { addChatMessage('sys', safeName(p.name, 'Player') + ' joined'); playJoinSound(); }
+                    renderPlayers();
+                    break;
+                }
+                case 'player_leave':
+                    roster.delete(m.id);
+                    liveIds = liveIds.filter(x => x !== m.id);
+                    closePeerMedia(m.id);
+                    addChatMessage('sys', safeName(m.name, 'A player') + ' left');
+                    playLeaveSound();
+                    renderPlayers();
+                    break;
+                case 'live':
+                    liveIds = Array.isArray(m.ids) ? m.ids.filter(x => typeof x === 'string') : [];
+                    roster.forEach(p => { p.live = liveIds.includes(p.id); });
+                    if (liveIds.includes(myId)) pendingGoLive = false;
+                    reconcileMedia();
+                    renderPlayers();
+                    break;
+                case 'live_denied':
+                    pendingGoLive = false;
+                    showToast('The stage is full (' + MAX_LIVE + ' live). Try again when someone leaves.', 'error');
+                    stopMedia();
+                    updateCallBar();
+                    break;
+                case 'board_lock':
+                    boardLocked = !!m.locked;
+                    addChatMessage('sys', boardLocked ? 'The host locked the board' : 'The host unlocked the board');
+                    updateRoomUI();
+                    break;
+                default: applyGameMessage(m);
+            }
+        }
+
+        /* ---------- Invite + copy ---------- */
+        function copyText(t) {
+            try { if (navigator.clipboard) { navigator.clipboard.writeText(t); return true; } } catch (e) { }
+            showToast('Copy is not available here. Select the text instead.', 'error');
+            return false;
+        }
+
+        function copyId(btn) {
+            if (!copyText(myCode)) return;
+            const old = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => btn.textContent = old, 1800);
+        }
+
+        function copyInviteLink() {
+            if (!myCode) { showToast('Your room is not ready yet', 'error'); return; }
+            const url = new URL(location.href);
+            url.search = '';
+            url.hash = '';
+            url.searchParams.set('room', myCode);
+            if (copyText(url.toString())) showToast('Invite link copied', 'success');
+        }
+
+        /* =========================================================
+           CAMERA / VOICE / SCREEN SHARE (up to 8 on stage)
+           ========================================================= */
+        const myVideo = $('my-video');
+        let localStream = null, mediaPromise = null;
+        let micOn = true, camOn = true, mirrorOn = true, handRaised = false;
+        let screenStream = null;
+        let hasAudio = false, hasVideo = false;
+        let isLive = false, pendingGoLive = false;
+        let stopMyVoice = null;
+
+        function startMedia() {
+            if (mediaPromise) return mediaPromise;
+            mediaPromise = (async () => {
+                let stream = null;
+                for (const c of [{ video: true, audio: true }, { video: false, audio: true }]) {
+                    try {
+                        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) break;
+                        stream = await navigator.mediaDevices.getUserMedia(c);
+                        break;
+                    } catch (e) { stream = null; }
+                }
+                if (!stream) { mediaPromise = null; return null; }
+                localStream = stream;
+                hasAudio = stream.getAudioTracks().length > 0;
+                hasVideo = stream.getVideoTracks().length > 0;
+                micOn = true; camOn = true;
+                myVideo.srcObject = stream;
+                stopMyVoice = attachVoiceActivity(stream, [$('my-dot'), $('me-avatar')], $('tile-self'), () => me.color);
+                if (!hasVideo) showToast('No camera found. Voice still works.', 'error');
+                $('tile-self').classList.toggle('cam-off', !hasVideo);
+                setBtn('mic-toggle', 'mic', 'Mic'); $('mic-toggle').classList.remove('off');
+                setBtn('cam-toggle', 'cam', 'Camera'); $('cam-toggle').classList.remove('off');
+                $('my-name-tag').classList.remove('muted');
+                return stream;
+            })();
+            return mediaPromise;
+        }
+
+        function stopMedia() {
+            if (screenStream) stopScreenShare();
+            if (stopMyVoice) { stopMyVoice(); stopMyVoice = null; }
+            if (localStream) localStream.getTracks().forEach(t => t.stop());
+            localStream = null; mediaPromise = null; hasAudio = false; hasVideo = false;
+            myVideo.srcObject = null;
+            if (recorder && recorder.state !== 'inactive') recorder.stop();
+        }
+
+        function requireLive() {
+            if (!isLive || !localStream) { showToast('Press Go live first', 'error'); return false; }
+            return true;
+        }
+
+        function updateCallBar() {
+            const live = isLive;
+            $('live-toggle').classList.toggle('live', live);
+            setBtn('live-toggle', live ? 'stop' : 'live', live ? 'Leave stage' : (pendingGoLive ? 'Going live...' : 'Go live'));
+            ['mic-toggle', 'cam-toggle', 'share-toggle', 'mirror-toggle', 'record-toggle'].forEach(id => $(id).classList.toggle('unavailable', !live));
+            if (live) {
+                $('mic-toggle').classList.toggle('unavailable', !hasAudio);
+                $('cam-toggle').classList.toggle('unavailable', !hasVideo);
+            }
+            $('tile-self').classList.toggle('gone', !live);
+        }
+
+        async function toggleLive() {
+            if (isLive) { leaveStage(); return; }
+            if (pendingGoLive) return;
+            if (!me.name) { openProfile(true); return; }
+            pendingGoLive = true;
+            updateCallBar();
+            const stream = await startMedia();
+            if (!stream) {
+                pendingGoLive = false;
+                showToast('Camera and mic are unavailable or blocked', 'error');
+                updateCallBar();
+                return;
+            }
+            emit({ type: 'go_live' });
+            // host/player confirmation arrives as a 'live' message
+            setTimeout(() => {
+                if (pendingGoLive) {
+                    pendingGoLive = false;
+                    if (!isLive) { stopMedia(); showToast('Could not go live. Try again.', 'error'); }
+                    updateCallBar();
+                }
+            }, 8000);
+        }
+
+        function leaveStage() {
+            emit({ type: 'leave_live' });
+            stopMedia();
+            isLive = false;
+            closeAllMedia();
+            updateCallBar();
+        }
+
+        function sendState() { if (isLive) emit({ type: 'state', mic: hasAudio && micOn, cam: hasVideo && camOn }); }
+
+        function toggleMic() {
+            if (!requireLive()) return;
+            if (!hasAudio) { showToast('No microphone available', 'error'); return; }
+            micOn = !micOn;
+            localStream.getAudioTracks().forEach(t => t.enabled = micOn);
+            $('mic-toggle').classList.toggle('off', !micOn);
+            setBtn('mic-toggle', micOn ? 'mic' : 'micOff', micOn ? 'Mic' : 'Muted');
+            $('my-name-tag').classList.toggle('muted', !micOn);
+            sendState();
+        }
+
+        function toggleCam() {
+            if (!requireLive()) return;
+            if (!hasVideo) { showToast('No camera available', 'error'); return; }
+            camOn = !camOn;
+            localStream.getVideoTracks().forEach(t => t.enabled = camOn);
+            $('cam-toggle').classList.toggle('off', !camOn);
+            setBtn('cam-toggle', camOn ? 'cam' : 'camOff', camOn ? 'Camera' : 'Cam off');
+            $('tile-self').classList.toggle('cam-off', !camOn);
+            sendState();
+        }
+
+        function toggleMirror() {
+            if (!requireLive()) return;
+            mirrorOn = !mirrorOn;
+            if (!screenStream) myVideo.classList.toggle('mirrored', mirrorOn);
+            $('mirror-toggle').classList.toggle('active', mirrorOn);
+        }
+        $('mirror-toggle').classList.add('active');
+
+        function toggleHand() {
+            handRaised = !handRaised;
+            const self = roster.get(myId);
+            if (self) self.hand = handRaised;
+            $('my-hand-badge').classList.toggle('raised', handRaised);
+            $('hand-toggle').classList.toggle('active', handRaised);
+            setBtn('hand-toggle', 'hand', handRaised ? 'Lower' : 'Raise');
+            if (handRaised) playHandSound();
+            emit({ type: 'hand', raised: handRaised });
+            renderPlayers();
+        }
+
+        /* ----- screen share ----- */
+        function replaceOutgoingVideoTrack(track) {
+            let ok = false;
+            peerMedia.forEach(rec => {
+                const pc = rec.call && rec.call.peerConnection;
+                if (!pc) return;
+                const sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+                if (sender) { sender.replaceTrack(track); ok = true; }
+            });
+            return ok;
+        }
+
+        function stopScreenShare() {
+            if (!screenStream) return;
+            screenStream.getTracks().forEach(t => t.stop());
+            screenStream = null;
+            if (localStream && hasVideo) {
+                replaceOutgoingVideoTrack(localStream.getVideoTracks()[0]);
+                myVideo.srcObject = localStream;
+            } else {
+                myVideo.srcObject = null;
+            }
+            myVideo.classList.toggle('mirrored', mirrorOn);
+            $('share-toggle').classList.remove('active');
+            setBtn('share-toggle', 'screen', 'Share');
+            $('tile-self').classList.toggle('cam-off', !(hasVideo && camOn));
+        }
+
+        async function toggleScreenShare() {
+            if (!requireLive()) return;
+            if (screenStream) { stopScreenShare(); return; }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+                showToast('Screen sharing is not supported on this device', 'error');
+                return;
+            }
+            try {
+                screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                const track = screenStream.getVideoTracks()[0];
+                if (peerMedia.size && !replaceOutgoingVideoTrack(track)) {
+                    showToast('Others cannot receive video from your call', 'error');
+                }
+                myVideo.srcObject = screenStream;
+                myVideo.classList.remove('mirrored'); // screens must never look mirrored
+                $('tile-self').classList.remove('cam-off');
+                $('share-toggle').classList.add('active');
+                setBtn('share-toggle', 'screen', 'Sharing');
+                track.onended = () => stopScreenShare();
+            } catch (e) {
+                screenStream = null;
+                showToast('Screen share cancelled', 'error');
+            }
+        }
+
+        /* ----- recording (your own camera + mic, saved on your device) ----- */
+        let recorder = null, recChunks = [];
+
+        function toggleRecording() {
+            if (recorder && recorder.state !== 'inactive') { recorder.stop(); return; }
+            if (!requireLive()) return;
+            recChunks = [];
+            try {
+                const mime = (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('video/webm')) ? 'video/webm' : '';
+                recorder = mime ? new MediaRecorder(localStream, { mimeType: mime }) : new MediaRecorder(localStream);
+            } catch (e) {
+                showToast('Recording is not supported in this browser', 'error');
+                return;
+            }
+            recorder.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+            recorder.onstop = () => {
+                const type = recorder.mimeType || 'video/webm';
+                downloadBlob(new Blob(recChunks, { type }), 'screeble-recording-' + Date.now() + (type.includes('mp4') ? '.mp4' : '.webm'));
+                $('record-toggle').classList.remove('active');
+                setBtn('record-toggle', 'rec', 'Record');
+                $('my-rec-badge').classList.remove('active');
+                showToast('Recording saved', 'success');
+            };
+            recorder.start();
+            $('record-toggle').classList.add('active');
+            setBtn('record-toggle', 'stop', 'Stop');
+            $('my-rec-badge').classList.add('active');
+            showToast('Recording started (saved on your device only)', 'success');
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        /* ----- speaking indicator ----- */
+        const SPEAK_THRESHOLD = 14, SPEAK_HANGOVER_MS = 300;
+
+        function attachVoiceActivity(stream, dotEls, tileEl, colorGetter) {
+            if (!stream || !stream.getAudioTracks || !stream.getAudioTracks().length) return null;
+            let alive = true, source = null;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return null;
+                source = ctx.createMediaStreamSource(stream);
+                const analyser = ctx.createAnalyser();
+                analyser.fftSize = 512;
+                analyser.smoothingTimeConstant = 0.8;
+                source.connect(analyser);
+                const data = new Uint8Array(analyser.frequencyBinCount);
+                let silenceTimer = null;
+
+                function setSpeaking(on) {
+                    const color = on ? colorGetter() : '#9aa0a6';
+                    dotEls.forEach(el => {
+                        if (!el) return;
+                        if (el.classList.contains('dot')) { el.style.background = color; el.style.color = color; }
+                        el.classList.toggle('speaking', on);
+                    });
+                    if (tileEl) {
+                        tileEl.style.setProperty('--ring-color', color);
+                        tileEl.classList.toggle('speaking-ring', on);
+                    }
+                }
+
+                (function tick() {
+                    if (!alive) return;
+                    analyser.getByteFrequencyData(data);
+                    let sum = 0;
+                    for (let i = 0; i < data.length; i++) sum += data[i];
+                    if (sum / data.length > SPEAK_THRESHOLD) {
+                        setSpeaking(true);
+                        if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+                    } else if (!silenceTimer) {
+                        silenceTimer = setTimeout(() => { setSpeaking(false); silenceTimer = null; }, SPEAK_HANGOVER_MS);
+                    }
+                    requestAnimationFrame(tick);
+                })();
+            } catch (e) { return null; }
+            return () => { alive = false; try { source.disconnect(); } catch (e) { } };
+        }
+
+        /* ----- stage tiles + calls (mesh between the people on stage only) ----- */
+        const peerMedia = new Map();       // id -> {tile, video, avatarEl, dot, tag, tagText, hand, call, gotStream, stopVoice}
+        const pendingCalls = new Map();    // id -> incoming call waiting for the stage list to catch up
+        let pinned = null;
+
+        function tileFor(which) {
+            if (which === 'self') return $('tile-self');
+            const rec = peerMedia.get(which);
+            return rec && rec.tile;
+        }
+
+        function togglePin(which) {
+            document.querySelectorAll('.video-tile').forEach(t => t.classList.remove('pinned'));
+            if (pinned === which) { pinned = null; return; }
+            pinned = which;
+            const t = tileFor(which);
+            if (t) t.classList.add('pinned');
+        }
+        $('tile-self').addEventListener('click', () => togglePin('self'));
+
+        function toggleFullscreen(which) {
+            const tile = tileFor(which);
+            if (!tile) return;
+            if (document.fullscreenElement === tile) { document.exitFullscreen(); return; }
+            if (tile.requestFullscreen) {
+                tile.requestFullscreen().catch(() => showToast('Fullscreen not available', 'error'));
+            } else {
+                const v = tile.querySelector('video'); // iPhone Safari can only fullscreen the video itself
+                if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+                else showToast('Fullscreen not supported here', 'error');
+            }
+        }
+        document.addEventListener('fullscreenchange', () => {
+            document.querySelectorAll('.video-tile').forEach(t => t.classList.toggle('is-fullscreen', document.fullscreenElement === t));
+        });
+
+        function ensureTile(id) {
+            if (peerMedia.has(id)) return peerMedia.get(id);
+            const tile = document.createElement('div');
+            tile.className = 'video-tile';
+            tile.onclick = () => togglePin(id);
+
+            const vid = document.createElement('video');
+            vid.autoplay = true;
+            vid.playsInline = true;
+
+            const av = document.createElement('div');
+            av.className = 'tile-avatar';
+            av.innerHTML = '<span>?</span>';
+
+            const tag = document.createElement('div');
+            tag.className = 'name-tag';
+            const dot = document.createElement('span');
+            dot.className = 'dot';
+            const text = document.createElement('span');
+            text.className = 'nt-text waiting-text';
+            text.textContent = 'Connecting...';
+            const micIcon = document.createElement('span');
+            micIcon.innerHTML = icon('micOff');
+            micIcon.firstChild.classList.add('mic-off-icon');
+            tag.append(dot, text, micIcon.firstChild);
+
+            const hand = document.createElement('div');
+            hand.className = 'hand-badge';
+            hand.innerHTML = icon('hand');
+
+            const fs = document.createElement('button');
+            fs.className = 'tile-btn';
+            fs.title = 'Fullscreen';
+            fs.setAttribute('aria-label', 'Fullscreen');
+            fs.innerHTML = icon('full');
+            fs.onclick = e => { e.stopPropagation(); toggleFullscreen(id); };
+
+            tile.append(vid, av, tag, hand, fs);
+            tile.classList.add('cam-off');
+            $('videos').appendChild(tile);
+
+            const rec = { tile, video: vid, avatarEl: av, dot, tag, tagText: text, hand, call: null, gotStream: false, stopVoice: null };
+            peerMedia.set(id, rec);
+            refreshTile(id);
+            return rec;
+        }
+
+        function refreshTile(id) {
+            const rec = peerMedia.get(id);
+            const p = roster.get(id);
+            if (id === myId) {
+                $('my-hand-badge').classList.toggle('raised', !!(p && p.hand));
+                return;
+            }
+            if (!rec || !p) return;
+            rec.tagText.textContent = p.name;
+            rec.tagText.classList.toggle('waiting-text', !rec.gotStream);
+            rec.avatarEl.firstChild.textContent = initials(p.name);
+            rec.tile.style.setProperty('--pc', safeColor(p.color));
+            rec.tag.classList.toggle('muted', p.mic === false);
+            rec.tile.classList.toggle('cam-off', p.cam === false || !rec.gotStream);
+            rec.hand.classList.toggle('raised', !!p.hand);
+        }
+
+        function closePeerMedia(id) {
+            pendingCalls.delete(id);
+            const rec = peerMedia.get(id);
+            if (!rec) return;
+            try { if (rec.call) rec.call.close(); } catch (e) { }
+            if (rec.stopVoice) rec.stopVoice();
+            rec.tile.remove();
+            peerMedia.delete(id);
+            if (pinned === id) pinned = null;
+        }
+
+        function closeAllMedia() {
+            [...peerMedia.keys()].forEach(closePeerMedia);
+            pendingCalls.forEach(c => { try { c.close(); } catch (e) { } });
+            pendingCalls.clear();
+        }
+
+        function registerCall(id, call) {
+            const rec = ensureTile(id);
+            if (rec.call && rec.call !== call) { try { rec.call.close(); } catch (e) { } }
+            rec.call = call;
+            call.on('stream', remote => {
+                const r = peerMedia.get(id);
+                if (!r || r.gotStream) return;
+                r.gotStream = true;
+                r.video.srcObject = remote;
+                r.stopVoice = attachVoiceActivity(remote, [r.dot], r.tile, () => safeColor((roster.get(id) || {}).color));
+                refreshTile(id);
+            });
+            call.on('close', () => { const r = peerMedia.get(id); if (r && r.call === call) { r.call = null; r.gotStream = false; refreshTile(id); } });
+            call.on('error', () => { const r = peerMedia.get(id); if (r && r.call === call) { r.call = null; refreshTile(id); } });
+        }
+
+        function answerCall(call) {
+            call.answer(localStream);
+            registerCall(call.peer, call);
+        }
+
+        function onIncomingCall(call) {
+            const id = call.peer;
+            if (isLive && localStream && liveIds.includes(id)) { answerCall(call); return; }
+            // the stage list has not caught up yet: hold the call for a few seconds
+            pendingCalls.set(id, call);
+            setTimeout(() => {
+                if (pendingCalls.get(id) === call) { pendingCalls.delete(id); try { call.close(); } catch (e) { } }
+            }, 10000);
+        }
+
+        // Make our video connections match the stage list.
+        // For every pair the one with the smaller id places the call.
+        function reconcileMedia() {
+            isLive = liveIds.includes(myId);
+            [...peerMedia.keys()].forEach(id => { if (!isLive || !liveIds.includes(id)) closePeerMedia(id); });
+            if (!isLive && localStream && !pendingGoLive) { stopMedia(); }
+            if (isLive && localStream) {
+                liveIds.forEach(id => {
+                    if (id === myId) return;
+                    const rec = ensureTile(id);
+                    if (!rec.call && myId < id && !pendingCalls.has(id)) {
+                        registerCall(id, peer.call(id, localStream));
+                    }
+                });
+                pendingCalls.forEach((call, id) => {
+                    if (liveIds.includes(id)) { pendingCalls.delete(id); answerCall(call); }
+                });
+            }
+            // order tiles to follow the stage list
+            liveIds.forEach(id => { const t = tileFor(id === myId ? 'self' : id); if (t) $('videos').appendChild(t); });
+            updateCallBar();
+            updateRoomUI();
+            if (isLive) sendState();
+        }
+
+        /* =========================================================
+           CHAT
+           ========================================================= */
+        const chatBox = $('chat-box');
+        const chatInput = $('chat-input');
+        const chatHistory = [];
+
+        function formatTime() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+
+        function addChatMessage(type, text, name, color) {
+            const div = document.createElement('div');
+            if (type === 'sys') {
+                div.className = 'msg-sys';
+                div.textContent = text;
+            } else {
+                div.className = 'message ' + (type === 'you' ? 'msg-you' : 'msg-other');
+                if (type === 'other' && name) {
+                    const n = document.createElement('span');
+                    n.className = 'chat-name';
+                    n.textContent = name;
+                    n.style.color = safeColor(color);
+                    div.appendChild(n);
+                }
+                div.appendChild(document.createTextNode(text));
+                chatHistory.push('[' + formatTime() + '] ' + (type === 'you' ? (me.name || 'You') : (name || 'Player')) + ': ' + text);
+            }
+            chatBox.appendChild(div);
+            while (chatBox.childElementCount > 300) chatBox.removeChild(chatBox.firstChild);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendChat() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            addChatMessage('you', text);
+            emit({ type: 'chat', text });
+            chatInput.value = '';
+        }
+        $('send-btn').addEventListener('click', sendChat);
+        chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendChat(); });
+
+        $('transcript-btn').addEventListener('click', () => {
+            if (!chatHistory.length) { showToast('No chat messages yet', 'error'); return; }
+            downloadBlob(new Blob([chatHistory.join('\n')], { type: 'text/plain' }), 'screeble-chat-' + Date.now() + '.txt');
+        });
+
+        /* slow mode: 5 characters inside 3 seconds drops you to 1 character per second */
+        const THROTTLE_COUNT = 5, THROTTLE_WINDOW = 3000, THROTTLE_DRAIN = 1000;
+        let recentKeys = [], slowMode = false, slowQueue = [], slowTimer = null;
+
+        function insertAtCursor(input, text) {
+            const s = input.selectionStart, e = input.selectionEnd;
+            input.value = input.value.slice(0, s) + text + input.value.slice(e);
+            input.selectionStart = input.selectionEnd = s + text.length;
+        }
+
+        function exitSlowMode() {
+            slowMode = false;
+            chatInput.classList.remove('throttled');
+            $('slow-hint').classList.remove('visible');
+            if (slowTimer) { clearInterval(slowTimer); slowTimer = null; }
+        }
+
+        chatInput.addEventListener('keydown', e => {
+            if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+            const now = Date.now();
+            recentKeys.push(now);
+            recentKeys = recentKeys.filter(t => now - t <= THROTTLE_WINDOW);
+            if (!slowMode && recentKeys.length >= THROTTLE_COUNT) {
+                slowMode = true;
+                chatInput.classList.add('throttled');
+                $('slow-hint').classList.add('visible');
+                showToast('Slow down: 1 character per second now', 'error');
+                slowTimer = setInterval(() => {
+                    if (slowQueue.length) insertAtCursor(chatInput, slowQueue.shift());
+                    const t = Date.now();
+                    recentKeys = recentKeys.filter(k => t - k <= THROTTLE_WINDOW);
+                    if (!slowQueue.length && recentKeys.length < THROTTLE_COUNT) exitSlowMode();
+                }, THROTTLE_DRAIN);
+            }
+            if (slowMode) { e.preventDefault(); slowQueue.push(e.key); }
+        });
+
+        /* =========================================================
+           GAMES (any room size)
+           Playing: one person draws, everyone else rates.
+           Better Builder: everyone draws the same secret prompt, then each
+           player is shown one other player's drawing (a ring, so a
+           two-player room swaps) and rates it.
+           ========================================================= */
         const wordList = [
             "6", "7", "Apple", "aurafarmer", "Wizard", "Dragon", "Castle", "Spaceship", "Alien",
             "Robot", "Dinosaur", "Unicorn", "Pirate Ship", "Volcano", "Octopus", "Mermaid",
@@ -546,321 +3452,449 @@
             "Lion", "Monkey", "Koala", "Sloth", "Owl"
         ];
 
-        let isGameActive = false;
-        let activeGameType = null;
-        let gameTimer = null;
-        let timeLeft = 180;
-        let isDrawer = false;
+        // what this screen knows about the current round
+        let game = null;       // {type, word, drawerId, inRound, done, rated, phase}
+        let gameTimer = null, timeLeft = GAME_SECONDS;
 
-        let amIDone = false;
-        let opponentDone = false;
-        let myImageReady = false;
-        let opponentImageData = null;
+        const modeSelect = $('mode-select');
+        const gamePanel = $('game-panel');
+        const doneBtn = $('done-btn');
+        const revealedImg = $('revealed-image');
 
-        const modeSelect = document.getElementById('mode-select');
-        const gamePanel = document.getElementById('game-panel');
-        const setupTitle = document.getElementById('setup-title');
-        const setupDesc = document.getElementById('setup-desc');
-        const doneBtn = document.getElementById('done-btn');
-        const revealedImg = document.getElementById('revealed-image');
+        function describeMode(v) {
+            if (v === 'teach') return;
+            $('setup-title').textContent = v === 'play' ? 'Playing Mode' : 'Better Builder Mode';
+            $('setup-desc').textContent = v === 'play'
+                ? 'One person draws, everyone else rates.'
+                : 'Everyone draws the same secret prompt, then you swap and rate.';
+        }
 
-        modeSelect.addEventListener('change', (e) => {
+        modeSelect.addEventListener('change', e => {
             if (e.target.value === 'teach') {
-                gamePanel.style.display = 'none';
-                addChatMessage("sys", "Switched to Teaching Mode.");
+                if (!game) gamePanel.style.display = 'none';
+                addChatMessage('sys', 'Switched to Teaching mode.');
             } else {
                 gamePanel.style.display = 'block';
-                if (e.target.value === 'play') {
-                    setupTitle.innerText = "Playing Mode";
-                    setupDesc.innerText = "One person draws, the other rates!";
-                    addChatMessage("sys", "Switched to Playing Mode.");
-                } else if (e.target.value === 'builder') {
-                    setupTitle.innerText = "Better Builder Mode 🛠️";
-                    setupDesc.innerText = "BOTH draw the same secret prompt, then swap & rate!";
-                    addChatMessage("sys", "Switched to Better Builder Mode!");
-                }
+                describeMode(e.target.value);
+                addChatMessage('sys', 'Switched to ' + (e.target.value === 'play' ? 'Playing' : 'Better Builder') + ' mode.');
             }
         });
 
-        document.getElementById('roll-prompts-btn').addEventListener('click', () => {
-            const container = document.getElementById('options-container');
+        $('roll-prompts-btn').addEventListener('click', () => {
+            if (game) { showToast('A round is already running', 'error'); return; }
+            const container = $('options-container');
             container.innerHTML = '';
-            const shuffled = [...wordList].sort(() => 0.5 - Math.random());
-            const choices = shuffled.slice(0, 3);
-
-            choices.forEach(word => {
+            [...wordList].sort(() => 0.5 - Math.random()).slice(0, 3).forEach(word => {
                 const btn = document.createElement('button');
                 btn.className = 'option-btn';
-                btn.innerText = word;
+                btn.textContent = word;
                 btn.onclick = () => {
-                    const type = modeSelect.value;
-                    startLocalGame(word, true, type);
-                    if (connection && connection.open) {
-                        connection.send({ type: 'start_game', word: word, gameType: type });
-                    }
+                    container.innerHTML = '';
+                    emit({ type: 'start_game', word, gameType: modeSelect.value });
                 };
                 container.appendChild(btn);
             });
         });
 
-        document.getElementById('reset-game-btn').addEventListener('click', () => {
-            resetGameUI();
-            if (connection && connection.open) connection.send({ type: 'cancel_game' });
-        });
+        $('reset-game-btn').addEventListener('click', () => emit({ type: 'cancel_game' }));
+        doneBtn.addEventListener('click', onDoneClick);
 
-        function startLocalGame(word, playerIsDrawer, type) {
-            isGameActive = true;
-            activeGameType = type;
-            isDrawer = playerIsDrawer;
-            amIDone = false; opponentDone = false; myImageReady = false; opponentImageData = null;
+        /* ----- host: authoritative game state ----- */
+        function clearHostTimers() { if (hostGame) { clearTimeout(hostGame.t1); clearTimeout(hostGame.t2); clearTimeout(hostGame.summaryT); } }
 
-            modeSelect.value = type;
+        function hostStartGame(fromId, msg) {
+            if (hostGame) return;
+            const type = msg.gameType;
+            if (type !== 'play' && type !== 'builder') return;
+            const word = String(msg.word || '').slice(0, 40);
+            if (!word) return;
+            if (roster.size < 2) { sendTo(fromId, { type: 'game_alone' }); return; }
+            hostGame = {
+                type, word, drawerId: type === 'play' ? fromId : null, phase: 'drawing',
+                participants: type === 'builder' ? [...roster.keys()] : [],
+                images: new Map(), ratings: new Map(), pairs: new Map(), scores: new Map(), t1: null, t2: null, summaryT: null
+            };
+            announce({
+                type: 'game_start', gameType: type, word, drawerId: type === 'play' ? fromId : null,
+                drawerName: nameOf(fromId), participants: hostGame.participants, seconds: GAME_SECONDS
+            });
+            hostGame.t1 = setTimeout(hostTimeUp, (GAME_SECONDS + 12) * 1000);
+        }
+
+        function hostTimeUp() {
+            if (!hostGame) return;
+            if (hostGame.type === 'play' && hostGame.phase === 'drawing') hostEndPlay();
+            else if (hostGame.type === 'builder' && hostGame.phase === 'drawing') hostBuilderPair();
+        }
+
+        function hostDone(fromId) {
+            if (!hostGame || hostGame.type !== 'play' || hostGame.phase !== 'drawing' || fromId !== hostGame.drawerId) return;
+            hostEndPlay();
+        }
+
+        function hostEndPlay() {
+            clearTimeout(hostGame.t1);
+            hostGame.phase = 'rating';
+            announce({ type: 'play_end' });
+            hostGame.t2 = setTimeout(hostGameOver, 45000);
+        }
+
+        function hostBuilderImage(fromId, image) {
+            if (!hostGame || hostGame.type !== 'builder' || hostGame.phase !== 'drawing') return;
+            if (!hostGame.participants.includes(fromId)) return;
+            if (typeof image !== 'string' || !image.startsWith('data:image/') || image.length > 400000) return;
+            hostGame.images.set(fromId, image);
+            const waiting = hostGame.participants.filter(id => roster.has(id) && !hostGame.images.has(id));
+            if (!waiting.length) hostBuilderPair();
+        }
+
+        function hostBuilderPair() {
+            if (!hostGame || hostGame.phase !== 'drawing') return;
+            clearTimeout(hostGame.t1);
+            hostGame.phase = 'rating';
+            const authors = hostGame.participants.filter(id => roster.has(id) && hostGame.images.has(id));
+            if (!authors.length) { hostGameOver(); return; }
+            hostGame.participants.filter(id => roster.has(id)).forEach(pid => {
+                const idx = authors.indexOf(pid);
+                const authorId = idx >= 0 ? authors[(idx + 1) % authors.length] : authors[0];
+                const solo = authorId === pid;
+                if (!solo) hostGame.pairs.set(pid, authorId);
+                sendTo(pid, { type: 'builder_reveal', authorId, authorName: nameOf(authorId), image: hostGame.images.get(authorId), solo });
+            });
+            if (!hostGame.pairs.size) { hostGame.t2 = setTimeout(hostGameOver, 4000); return; }
+            hostGame.t2 = setTimeout(hostGameOver, 60000);
+        }
+
+        function hostRate(fromId, msg) {
+            if (!hostGame || hostGame.phase !== 'rating') return;
+            const score = Math.round(Number(msg.score));
+            if (!(score >= 1 && score <= 5)) return;
+            if (hostGame.ratings.has(fromId)) return;
+            if (hostGame.type === 'play') {
+                if (fromId === hostGame.drawerId) return;
+                hostGame.ratings.set(fromId, score);
+                clearTimeout(hostGame.summaryT);
+                hostGame.summaryT = setTimeout(() => {
+                    if (!hostGame) return;
+                    const v = [...hostGame.ratings.values()];
+                    announce({ type: 'rating_summary', avg: v.reduce((a, b) => a + b, 0) / v.length, count: v.length });
+                }, 500);
+                if (hostGame.ratings.size >= roster.size - 1) setTimeout(() => { if (hostGame) hostGameOver(); }, 1200);
+            } else {
+                const authorId = hostGame.pairs.get(fromId);
+                if (!authorId) return;
+                hostGame.ratings.set(fromId, score);
+                hostGame.scores.set(authorId, score);
+                sendTo(authorId, { type: 'rated', score, fromName: nameOf(fromId) });
+                if (hostGame.ratings.size >= hostGame.pairs.size) setTimeout(() => { if (hostGame) hostGameOver(); }, 1200);
+            }
+        }
+
+        function hostGameOver() {
+            if (!hostGame) return;
+            clearHostTimers();
+            const g = hostGame;
+            hostGame = null;
+            let summary = '';
+            if (g.type === 'play') {
+                const v = [...g.ratings.values()];
+                summary = v.length ? 'Round over. ' + nameOf(g.drawerId) + ' got ' + (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) + '/5 from ' + v.length + ' rating' + (v.length === 1 ? '' : 's') + '.' : 'Round over. No ratings were given.';
+            } else {
+                const top = [...g.scores.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, s]) => nameOf(id) + ' (' + s + '/5)');
+                summary = top.length ? 'Round over. Top drawings: ' + top.join(', ') + '.' : 'Round over.';
+            }
+            announce({ type: 'game_over', summary });
+        }
+
+        function hostCancelGame(fromId) {
+            if (!hostGame) return;
+            if (fromId !== myId && fromId !== hostGame.drawerId) return;
+            clearHostTimers();
+            hostGame = null;
+            announce({ type: 'game_cancel', by: nameOf(fromId) });
+        }
+
+        function hostGameMemberLeft(id) {
+            if (!hostGame) return;
+            if (hostGame.type === 'play' && hostGame.drawerId === id) {
+                clearHostTimers();
+                hostGame = null;
+                announce({ type: 'game_cancel', by: 'the drawer leaving' });
+            } else if (roster.size < 2) {
+                clearHostTimers();
+                hostGame = null;
+                announce({ type: 'game_cancel', by: 'everyone else leaving' });
+            } else if (hostGame.type === 'builder' && hostGame.phase === 'drawing') {
+                const waiting = hostGame.participants.filter(x => roster.has(x) && !hostGame.images.has(x));
+                if (!waiting.length) hostBuilderPair();
+            } else if (hostGame.phase === 'rating') {
+                hostGame.pairs.delete(id);
+                hostGame.ratings.delete(id);
+                const all = hostGame.type === 'play' ? hostGame.ratings.size >= roster.size - 1 : (hostGame.pairs.size > 0 && hostGame.ratings.size >= hostGame.pairs.size);
+                if (all) setTimeout(() => { if (hostGame) hostGameOver(); }, 800);
+            }
+        }
+
+        /* ----- every screen: react to game messages ----- */
+        function applyGameMessage(m) {
+            switch (m.type) {
+                case 'game_alone': showToast('You need at least one other player for a round', 'error'); break;
+                case 'game_start': startLocalGame(m); break;
+                case 'play_end': endPlayLocal(); break;
+                case 'rating_summary':
+                    if (game) $('rating-summary').textContent = 'Average ' + Number(m.avg).toFixed(1) + '/5 from ' + Number(m.count) + ' rating' + (Number(m.count) === 1 ? '' : 's');
+                    break;
+                case 'builder_reveal': showBuilderReveal(m); break;
+                case 'rated': addChatMessage('sys', safeName(m.fromName, 'Someone') + ' rated your drawing ' + Number(m.score) + '/5'); showToast(safeName(m.fromName, 'Someone') + ' rated you ' + Number(m.score) + '/5', 'success'); break;
+                case 'game_over': addChatMessage('sys', String(m.summary || 'Round over.')); showToast(String(m.summary || 'Round over.')); resetGameUI(); break;
+                case 'game_cancel': addChatMessage('sys', 'Round cancelled by ' + safeName(m.by, 'the host') + '.'); resetGameUI(); break;
+            }
+        }
+
+        function startLocalGame(m) {
+            const amDrawer = m.gameType === 'play' && m.drawerId === myId;
+            const inRound = m.gameType === 'play' ? true : (Array.isArray(m.participants) && m.participants.includes(myId));
+            game = { type: m.gameType, word: String(m.word || '').slice(0, 40), drawerId: m.drawerId, inRound, done: false, rated: false, phase: 'drawing' };
+
+            modeSelect.value = m.gameType;
             gamePanel.style.display = 'block';
-
-            document.getElementById('game-setup').style.display = 'none';
-            document.getElementById('game-rating').style.display = 'none';
-            document.getElementById('game-active').style.display = 'block';
+            describeMode(m.gameType);
+            $('game-setup').style.display = 'none';
+            $('game-rating').style.display = 'none';
+            $('game-wait').style.display = 'none';
+            $('rating-summary').textContent = '';
+            $('game-active').style.display = 'block';
             revealedImg.style.display = 'none';
-            document.getElementById('target-word').innerText = word;
+            $('target-word').textContent = game.word;
+            runScan();
+            clearCanvas();
 
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            if (activeGameType === 'play') {
-                if (isDrawer) {
-                    addChatMessage("sys", `🚨 Draw '${word}'! Friend is guessing.`);
-                    doneBtn.style.display = 'inline-block';
+            if (game.type === 'play') {
+                if (amDrawer) {
+                    addChatMessage('sys', "Draw '" + game.word + "'. Everyone else will rate it.");
+                    doneBtn.style.display = 'inline-flex';
                 } else {
-                    addChatMessage("sys", `🚨 Friend is drawing '${word}'!`);
+                    addChatMessage('sys', safeName(m.drawerName, 'Someone') + " is drawing '" + game.word + "'.");
                     doneBtn.style.display = 'none';
                 }
-            } else if (activeGameType === 'builder') {
-                addChatMessage("sys", `🛠️ BUILDER: Draw '${word}' in secret!`);
-                doneBtn.style.display = 'inline-block';
+            } else {
+                addChatMessage('sys', "BUILDER: draw '" + game.word + "' in secret.");
+                doneBtn.style.display = inRound ? 'inline-flex' : 'none';
+                if (!inRound) showToast('A round started before you joined', 'error');
             }
+            $('reset-game-btn').style.display = (role === 'host' || amDrawer) ? '' : 'none';
 
             clearInterval(gameTimer);
-            timeLeft = 180;
+            timeLeft = Number(m.seconds) || GAME_SECONDS;
             updateTimerDisplay();
-
             gameTimer = setInterval(() => {
                 timeLeft--;
                 updateTimerDisplay();
-                if (timeLeft <= 0) handleTimeUp();
+                if (timeLeft <= 0) onTimeUp();
             }, 1000);
+            updateRoomUI();
         }
 
-        doneBtn.addEventListener('click', () => {
-            amIDone = true;
-            doneBtn.style.display = 'none';
-            if (activeGameType === 'play') {
-                addChatMessage("sys", "You finished drawing!");
-                handleTimeUp();
-            } else if (activeGameType === 'builder') {
-                addChatMessage("sys", "Finished! Waiting for friend...");
-                if (connection && connection.open) connection.send({ type: 'done_early' });
-                checkDoneState();
-            }
-        });
+        function updateTimerDisplay() {
+            const t = Math.max(0, timeLeft);
+            $('timer-display').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+        }
 
-        function handleTimeUp() {
+        function onTimeUp() {
             clearInterval(gameTimer);
-            if (activeGameType === 'play') endPlayPhase();
-            else if (activeGameType === 'builder') { amIDone = true; opponentDone = true; endBuilderPhase(); }
+            if (!game || game.done) return;
+            if (game.type === 'play' && game.drawerId === myId) onDoneClick();
+            else if (game.type === 'builder' && game.inRound) onDoneClick();
         }
 
-        function checkDoneState() {
-            if (activeGameType === 'builder' && amIDone && opponentDone) endBuilderPhase();
+        function onDoneClick() {
+            if (!game || game.done) return;
+            if (game.type === 'play') {
+                if (game.drawerId !== myId) return;
+                game.done = true;
+                doneBtn.style.display = 'none';
+                emit({ type: 'done' });
+            } else if (game.type === 'builder' && game.inRound) {
+                game.done = true;
+                doneBtn.style.display = 'none';
+                const thumb = document.createElement('canvas');
+                thumb.width = 480; thumb.height = 360;
+                thumb.getContext('2d').drawImage(canvas, 0, 0, 480, 360);
+                emit({ type: 'builder_image', image: thumb.toDataURL('image/jpeg', 0.7) });
+                $('game-wait').textContent = 'Drawing sent. Waiting for the others...';
+                $('game-wait').style.display = 'block';
+            }
         }
 
-        function endPlayPhase() {
-            isGameActive = false;
-            document.getElementById('game-active').style.display = 'none';
-            if (connection && connection.open) connection.send({ type: 'force_play_end' });
-
-            if (!isDrawer) {
-                document.getElementById('game-rating').style.display = 'block';
-                addChatMessage("sys", "Time's up! Rate the drawing!");
+        function endPlayLocal() {
+            if (!game || game.type !== 'play') return;
+            clearInterval(gameTimer);
+            game.phase = 'rating';
+            $('game-active').style.display = 'none';
+            if (game.drawerId === myId) {
+                $('game-wait').textContent = 'Time is up. Waiting for ratings...';
+                $('game-wait').style.display = 'block';
             } else {
-                resetGameUI();
-                addChatMessage("sys", "Waiting for friend to rate...");
+                $('rating-title').textContent = 'Rate the drawing';
+                $('game-rating').style.display = 'block';
+                addChatMessage('sys', 'Time is up. Rate the drawing.');
             }
         }
 
-        function endBuilderPhase() {
+        function showBuilderReveal(m) {
+            if (!game || game.type !== 'builder') return;
             clearInterval(gameTimer);
-            isGameActive = false;
-            document.getElementById('game-active').style.display = 'none';
-            addChatMessage("sys", "Time's up! Swapping drawings...");
-
-            const imgData = canvas.toDataURL();
-            if (connection && connection.open) connection.send({ type: 'builder_image', image: imgData });
-            myImageReady = true;
-            checkBuilderReveal();
-        }
-
-        function checkBuilderReveal() {
-            if (myImageReady && opponentImageData) {
-                revealedImg.src = opponentImageData;
+            game.phase = 'rating';
+            $('game-active').style.display = 'none';
+            $('game-wait').style.display = 'none';
+            if (typeof m.image === 'string' && m.image.startsWith('data:image/')) {
+                revealedImg.src = m.image;
                 revealedImg.style.display = 'block';
-                document.getElementById('game-rating').style.display = 'block';
-                addChatMessage("sys", "Here is their drawing! Rate it!");
+                runScan();
+            }
+            if (m.solo) {
+                $('game-wait').textContent = 'You were the only one who finished. Nothing to rate this round.';
+                $('game-wait').style.display = 'block';
+            } else {
+                $('rating-title').textContent = 'Rate ' + safeName(m.authorName, 'their') + "'s drawing";
+                $('game-rating').style.display = 'block';
+                addChatMessage('sys', "Here is " + safeName(m.authorName, 'their') + "'s drawing. Rate it.");
             }
         }
 
         function submitRating(score) {
-            addChatMessage("sys", `You rated it ${score} Stars!`);
-            if (connection && connection.open) connection.send({ type: 'rate', score: score, gameType: activeGameType });
-            resetGameUI();
-        }
-
-        function updateTimerDisplay() {
-            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
-            const s = (timeLeft % 60).toString().padStart(2, '0');
-            document.getElementById('timer-display').innerText = `${m}:${s}`;
+            if (!game || game.rated) return;
+            game.rated = true;
+            $('game-rating').style.display = 'none';
+            $('game-wait').textContent = 'Thanks. Waiting for the round to finish...';
+            $('game-wait').style.display = 'block';
+            addChatMessage('sys', 'You rated it ' + score + '/5');
+            emit({ type: 'rate', score });
         }
 
         function resetGameUI() {
             clearInterval(gameTimer);
-            isGameActive = false;
-            document.getElementById('game-setup').style.display = 'block';
-            document.getElementById('game-active').style.display = 'none';
-            document.getElementById('game-rating').style.display = 'none';
-            document.getElementById('options-container').innerHTML = '';
+            game = null;
+            $('game-setup').style.display = 'block';
+            $('game-active').style.display = 'none';
+            $('game-rating').style.display = 'none';
+            $('game-wait').style.display = 'none';
+            $('rating-summary').textContent = '';
+            $('options-container').innerHTML = '';
             revealedImg.style.display = 'none';
-            revealedImg.src = "";
+            revealedImg.removeAttribute('src');
+            if (modeSelect.value === 'teach') gamePanel.style.display = 'none';
+            updateRoomUI();
         }
 
-        // --- 4-DIGIT ROOM P2P LOGIC ---
-        const fourDigitCode = Math.floor(1000 + Math.random() * 9000).toString();
-        const fullPeerId = "screeble_" + fourDigitCode;
-        const peer = new Peer(fullPeerId);
-        let connection = null;
-
-        peer.on('open', () => {
-            document.getElementById('my-id-display').innerText = fourDigitCode;
-        });
-
-        peer.on('error', () => {
-            // Fallback if 4-digit code clashes
-            location.reload();
-        });
-
-        function copyId() {
-            navigator.clipboard.writeText(fourDigitCode);
-            const btn = event.target;
-            btn.innerText = "Copied!";
-            setTimeout(() => btn.innerText = "Copy", 2000);
-        }
-
-        peer.on('connection', (conn) => { connection = conn; setupConnection(); });
-
-        document.getElementById('connect-btn').addEventListener('click', () => {
-            const codeInput = document.getElementById('friend-id-input').value.trim();
-            if (codeInput.length !== 4) return alert("Please enter a valid 4-digit code!");
-
-            connection = peer.connect("screeble_" + codeInput);
-            setupConnection();
-        });
-
-        function setupConnection() {
-            connection.on('open', () => {
-                const statusEl = document.getElementById('status');
-                statusEl.innerText = "🟢 Connected";
-                statusEl.style.color = "#00f2fe";
-                addChatMessage("sys", "Friend connected!");
-            });
-
-            connection.on('data', (data) => {
-                if (data.type === 'chat') addChatMessage("friend", data.text);
-                else if (data.type === 'draw') drawLine(data.x0, data.y0, data.x1, data.y1, data.color, data.size, false);
-                else if (data.type === 'clear') { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-                else if (data.type === 'start_game') startLocalGame(data.word, false, data.gameType);
-                else if (data.type === 'cancel_game') { resetGameUI(); addChatMessage("sys", "Friend cancelled game."); }
-                else if (data.type === 'done_early') { opponentDone = true; if (activeGameType === 'builder') checkDoneState(); }
-                else if (data.type === 'force_play_end') { if (activeGameType === 'play') endPlayPhase(); }
-                else if (data.type === 'builder_image') { opponentImageData = data.image; checkBuilderReveal(); }
-                else if (data.type === 'rate') addChatMessage("sys", `⭐ Friend rated your drawing ${data.score}/5 Stars!`);
-            });
-
-            connection.on('close', () => {
-                const statusEl = document.getElementById('status');
-                statusEl.innerText = "🔴 Offline";
-                statusEl.style.color = "#ffb703";
-                addChatMessage("sys", "Friend disconnected.");
-                connection = null;
-            });
-        }
-
-        const chatInput = document.getElementById('chat-input');
-        const chatBox = document.getElementById('chat-box');
-
-        document.getElementById('send-btn').addEventListener('click', sendChat);
-        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChat(); });
-
-        function sendChat() {
-            const text = chatInput.value.trim();
-            if (!text) return;
-            addChatMessage("you", text);
-            if (connection && connection.open) connection.send({ type: 'chat', text: text });
-            chatInput.value = '';
-        }
-
-        function addChatMessage(type, text) {
-            const msgDiv = document.createElement('div');
-            if (type === "sys") { msgDiv.className = 'msg-sys'; msgDiv.innerText = text; }
-            else if (type === "you") { msgDiv.className = 'message msg-you'; msgDiv.innerText = text; }
-            else if (type === "friend") { msgDiv.className = 'message msg-friend'; msgDiv.innerText = text; }
-            chatBox.appendChild(msgDiv);
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
-
-        const canvas = document.getElementById('screeble-board');
+        /* =========================================================
+           DRAWING BOARD
+           ========================================================= */
+        const canvas = $('screeble-board');
         const ctx = canvas.getContext('2d');
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        const colorPicker = document.getElementById('color-picker');
-        const brushSize = document.getElementById('brush-size');
+        function clearCanvas() {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        clearCanvas();
 
-        let isDrawing = false;
-        let lastX = 0, lastY = 0;
+        const colorPicker = $('color-picker');
+        const brushSize = $('brush-size');
+        let erasing = false;
+        let isDrawing = false, lastX = 0, lastY = 0;
 
-        canvas.addEventListener('mousedown', (e) => { isDrawing = true;[lastX, lastY] = getPos(e); });
-        canvas.addEventListener('mousemove', draw);
-        canvas.addEventListener('mouseup', () => isDrawing = false);
-        canvas.addEventListener('mouseout', () => isDrawing = false);
-
-        canvas.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            isDrawing = true;
-            [lastX, lastY] = getPos(e.touches[0]);
-        });
-        canvas.addEventListener('touchmove', (e) => {
-            e.preventDefault();
-            if (!isDrawing) return;
-            draw(e.touches[0]);
-        });
-        canvas.addEventListener('touchend', () => isDrawing = false);
-
-        function draw(e) {
-            if (!isDrawing) return;
-            const [currentX, currentY] = getPos(e);
-            const color = colorPicker.value;
-            const size = brushSize.value;
-
-            drawLine(lastX, lastY, currentX, currentY, color, size, true);
-
-            const isSecretDrawing = (activeGameType === 'builder' && isGameActive);
-            if (!isSecretDrawing && connection && connection.open) {
-                connection.send({ type: 'draw', x0: lastX, y0: lastY, x1: currentX, y1: currentY, color: color, size: size });
+        function canDrawLocal() {
+            if (game && game.phase === 'drawing') {
+                if (game.type === 'play') return game.drawerId === myId;
+                if (game.type === 'builder') return game.inRound && !game.done;
             }
-            lastX = currentX; lastY = currentY;
+            if (game && game.phase === 'rating') return false;
+            if (boardLocked && role !== 'host') return false;
+            return true;
         }
 
-        function drawLine(x0, y0, x1, y1, color, size, isLocal) {
+        const secretDrawing = () => !!(game && game.type === 'builder' && game.phase === 'drawing');
+
+        /* batched drawing messages (a few per second instead of one per pixel) */
+        let segBuf = [], flushTimer = null;
+        function queueSeg(seg) {
+            segBuf.push(seg);
+            if (!flushTimer) flushTimer = setTimeout(flushSegs, 40);
+        }
+        function flushSegs() {
+            flushTimer = null;
+            if (!segBuf.length) return;
+            const segs = segBuf;
+            segBuf = [];
+            emit({ type: 'draw', segs });
+        }
+
+        /* colour presets */
+        const PRESETS = ['#000000', '#6b6b73', '#d6343a', '#f08a24', '#f2c200', '#1f9d55', '#1f6fe0', '#7a3fd1'];
+        (function buildPresets() {
+            const wrap = $('presets');
+            PRESETS.forEach(c => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'preset' + (c === colorPicker.value ? ' selected' : '');
+                b.dataset.color = c;
+                b.style.background = c;
+                b.setAttribute('aria-label', 'Brush color ' + c);
+                b.onclick = () => { colorPicker.value = c; setErasing(false); markPreset(c); };
+                wrap.appendChild(b);
+            });
+        })();
+
+        function markPreset(c) {
+            document.querySelectorAll('.preset').forEach(p => p.classList.toggle('selected', p.dataset.color === c.toLowerCase()));
+        }
+
+        colorPicker.addEventListener('input', () => { setErasing(false); markPreset(colorPicker.value); });
+
+        function setErasing(on) {
+            erasing = on;
+            $('eraser-btn').classList.toggle('active', on);
+        }
+        $('eraser-btn').addEventListener('click', () => setErasing(!erasing));
+
+        function strokeColor() { return erasing ? '#ffffff' : colorPicker.value; }
+        function strokeSize() { return erasing ? Number(brushSize.value) * 2 : Number(brushSize.value); }
+
+        let lockToastAt = 0;
+        function denyDrawing() {
+            if (Date.now() - lockToastAt < 2500) return;
+            lockToastAt = Date.now();
+            if (game && game.type === 'play' && game.phase === 'drawing') showToast('Only the drawer can draw this round', 'error');
+            else if (game && game.phase === 'rating') showToast('Drawing is closed while rating', 'error');
+            else if (boardLocked) showToast('The host locked the board', 'error');
+        }
+
+        canvas.addEventListener('pointerdown', e => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            if (!canDrawLocal()) { denyDrawing(); return; }
+            isDrawing = true;
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) { }
+            [lastX, lastY] = getPos(e);
+            strokeSegment(lastX, lastY, lastX, lastY); // a tap leaves a dot
+        });
+        canvas.addEventListener('pointermove', e => {
+            if (!isDrawing) return;
+            const [x, y] = getPos(e);
+            strokeSegment(lastX, lastY, x, y);
+            lastX = x; lastY = y;
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => canvas.addEventListener(ev, () => { isDrawing = false; }));
+
+        function strokeSegment(x0, y0, x1, y1) {
+            const color = strokeColor(), size = strokeSize();
+            drawLine(x0, y0, x1, y1, color, size);
+            if (!secretDrawing()) queueSeg([Math.round(x0 * 10) / 10, Math.round(y0 * 10) / 10, Math.round(x1 * 10) / 10, Math.round(y1 * 10) / 10, color, size]);
+        }
+
+        function drawLine(x0, y0, x1, y1, color, size) {
             ctx.beginPath();
             ctx.moveTo(x0, y0);
             ctx.lineTo(x1, y1);
@@ -872,23 +3906,49 @@
 
         function getPos(evt) {
             const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
             return [
-                (evt.clientX - rect.left) * scaleX,
-                (evt.clientY - rect.top) * scaleY
+                (evt.clientX - rect.left) * (canvas.width / rect.width),
+                (evt.clientY - rect.top) * (canvas.height / rect.height)
             ];
         }
 
-        document.getElementById('clear-btn').addEventListener('click', () => {
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            const isSecretDrawing = (activeGameType === 'builder' && isGameActive);
-            if (!isSecretDrawing && connection && connection.open) {
-                connection.send({ type: 'clear' });
-            }
+        $('clear-btn').addEventListener('click', () => {
+            if (!canDrawLocal()) { denyDrawing(); return; }
+            clearCanvas();
+            if (!secretDrawing()) { flushSegs(); emit({ type: 'clear' }); }
         });
+
+        $('save-btn').addEventListener('click', () => {
+            canvas.toBlob(blob => { if (blob) downloadBlob(blob, 'screeble-' + Date.now() + '.png'); });
+        });
+
+        $('lock-btn').addEventListener('click', () => {
+            if (role !== 'host') return;
+            boardLocked = !boardLocked;
+            announce({ type: 'board_lock', locked: boardLocked });
+        });
+
+        /* ---------- Shortcuts (ignored while typing) ---------- */
+        document.addEventListener('keydown', e => {
+            const tag = document.activeElement && document.activeElement.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (!$('profile-overlay').classList.contains('hidden')) return;
+            const k = e.key.toLowerCase();
+            if (k === 'm') toggleMic();
+            else if (k === 'c') toggleCam();
+            else if (k === 's') toggleScreenShare();
+            else if (k === 'h') toggleHand();
+            else if (k === 'l') toggleLive();
+        });
+
+        window.addEventListener('pagehide', () => { try { if (peer) peer.destroy(); } catch (e) { } });
+
+        /* ---------- Start ---------- */
+        updateProfileUI();
+        updateCallBar();
+        updateRoomUI();
+        initPeer();
+        if (firstVisit) openProfile(true);
     </script>
 </body>
 
