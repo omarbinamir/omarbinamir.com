@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBA Quran Test</title>
+<meta name="theme-color" content="#c9f2d5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--glass:rgba(255,255,255,.9);--bg2:#f2fbf4;--card:#ffffff;--ink:#12301e;--muted:#5f7a68;--line:#e0f1e5;--g1:#c9f2d5;--g2:#8fdca7;--g3:#46c277;--gd:#1b7d44;--bad:#d8453b;--shadow:0 12px 32px rgba(70,194,119,.14);
+ --tg:#ef7f1a;--tf:#2a9df4;--ti:#e0368b;--td:#0e9e8c;--tq:#8e44ad;--tm:#d4543b;--ts:#a3b3a9}
+html[data-theme="dark"]{--bg:#0d1912;--glass:rgba(13,25,18,.9);--bg2:#12231a;--card:#15271d;--ink:#e8f5ec;--muted:#93ad9d;--line:#24392c;--g1:#1f4a31;--g2:#2f7d52;--g3:#52c98a;--gd:#8be8b0;--bad:#ff6b61;--shadow:0 12px 32px rgba(0,0,0,.42);
+ --tg:#ffa24d;--tf:#7fd4ff;--ti:#ff7eb6;--td:#4fd8c5;--tq:#c79bf0;--tm:#ff8a70;--ts:#7d8f84}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:40px;
+ background-image:radial-gradient(ellipse at 50% -8%,var(--g1),transparent 55%);background-repeat:no-repeat}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px clamp(14px,4vw,36px);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--gd);padding:7px 14px;border-radius:999px;background:var(--bg2);border:1px solid var(--line)}
+.ttl{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.9rem}
+.sc{min-width:72px;text-align:right;font-weight:800;color:var(--gd)}
+.wrap{max-width:780px;margin:0 auto;padding:22px clamp(14px,4vw,28px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--shadow);margin-bottom:16px}
+.hero{text-align:center;padding:14px 0 6px}
+.hero .bism{font-family:"Amiri",serif;font-size:1.9rem;color:var(--gd);line-height:1.8}
+.hero h1{margin:0;font-size:clamp(2rem,8vw,3.2rem);font-weight:800;letter-spacing:.18em;padding-left:.18em;background:linear-gradient(90deg,var(--g3),var(--gd));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin:6px 0 0}
+.step{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-weight:800;letter-spacing:.06em}
+.step i{width:30px;height:30px;border-radius:50%;background:var(--g1);color:#0f4d2a;display:grid;place-items:center;font-style:normal;font-size:.9rem}
+html[data-theme="dark"] .step i{color:#d8ffe6}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:5px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;padding:11px 8px;border-radius:12px;font-size:.92rem;transition:background .2s,color .2s}
+.seg button.on{background:var(--card);color:var(--gd);box-shadow:0 3px 12px rgba(70,194,119,.25)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.f.wide{grid-column:1/-1}
+.in{font:inherit;font-weight:500;text-transform:none;letter-spacing:0;font-size:1rem;padding:12px;border-radius:13px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);width:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.chips small{color:var(--muted);font-weight:600}
+.chip{padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--gd);font-weight:700;font-size:.85rem}
+.chip:hover,.chip.on{background:var(--g1);border-color:var(--g2)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.sum div{background:linear-gradient(160deg,var(--g1),var(--bg2));border:1px solid var(--g2);border-radius:16px;padding:12px 8px;text-align:center}
+.sum b{display:block;font-size:1.2rem}
+.sum span{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700}
+.rinfo{margin:10px 0 0;color:var(--gd);font-weight:600;font-size:.86rem;min-height:1.3em;text-align:center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.row b{display:block;font-size:.95rem}.row span{color:var(--muted);font-size:.84rem}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .2s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .2s}
+.sw input:checked+i{background:var(--g3)}.sw input:checked+i::after{transform:translateX(22px)}
+.sw input:focus-visible+i{outline:3px solid var(--g2);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 22px;background:var(--gd);color:#fff;font-weight:700;transition:transform .15s}
+html[data-theme="dark"] .btn{color:#0b1f14}
+.btn:hover{transform:translateY(-1px)}
+.btn.lg{width:100%;padding:16px;font-size:1.08rem;box-shadow:0 10px 24px rgba(27,125,68,.3)}
+.startbar{position:sticky;bottom:12px;z-index:5;margin-top:6px}
+.btn.ghost{background:var(--bg2);color:var(--gd);border:1px solid var(--line)}
+.btn.bad{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hist{margin:0;padding:0;list-style:none}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.hist b{color:var(--ink)}
+.hist em{font-style:normal;font-weight:800;color:var(--gd)}
+.ctitle{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gd);font-weight:800;margin:0 0 12px}
+/* test */
+.bar{height:8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--g3));transition:width .4s}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);transition:all .3s}
+.dots i.cur{background:var(--g2);box-shadow:0 0 0 4px var(--g1)}
+.dots i.ok{background:var(--g3)}.dots i.no{background:var(--bad)}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px;font-weight:700}
+.qmeta .r{display:flex;gap:8px}
+.px{padding:5px 12px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:.8rem;font-weight:700;color:var(--gd)}
+.stage{text-align:center}
+.prompt{border:1px solid var(--g2);background:linear-gradient(170deg,var(--bg2),var(--card));border-radius:20px;padding:18px 16px;margin-top:10px}
+.prompt small{display:block;color:var(--muted);font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:.7rem}
+.prompt b{font-size:1.2rem;display:block;margin-top:2px}
+.eqz{display:flex;gap:4px;align-items:flex-end;height:32px;justify-content:center;margin:10px 0 0}
+.eqz s{display:block;width:5px;height:6px;border-radius:3px;background:var(--g3);text-decoration:none;transition:height .2s}
+.eqz.on s{animation:eq .9s ease-in-out infinite}
+.eqz s:nth-child(2){animation-delay:.1s}.eqz s:nth-child(3){animation-delay:.2s}.eqz s:nth-child(4){animation-delay:.3s}.eqz s:nth-child(5){animation-delay:.15s}.eqz s:nth-child(6){animation-delay:.25s}.eqz s:nth-child(7){animation-delay:.05s}
+@keyframes eq{0%,100%{height:6px}50%{height:30px}}
+.ar{direction:rtl;font-family:var(--font,"Amiri"),"Amiri","Traditional Arabic",serif;font-size:2rem;line-height:2.3;margin-top:8px}
+.eq{margin:18px 0 6px;color:var(--gd);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+.micwrap{display:flex;align-items:center;justify-content:center;gap:18px}
+.mic{position:relative;width:100px;height:100px;border-radius:50%;background:linear-gradient(145deg,var(--g1),var(--g2));display:grid;place-items:center;color:#0f4d2a}
+html[data-theme="dark"] .mic{color:#d8ffe6}
+.mic svg{width:42px;height:42px}
+.mic::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--g3);opacity:0}
+.mic.on::after{animation:pulse 1.5s ease-out infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+.tring{position:relative;width:62px;height:62px}
+.tring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.tring .tb{stroke:var(--line)}.tring .tf{stroke:var(--g3);stroke-dasharray:113.1;stroke-dashoffset:0}
+.tring.low .tf{stroke:var(--bad)}
+.tring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800}
+.status{font-weight:700;margin:10px 0 2px}
+.heard{color:var(--muted);direction:rtl;min-height:1.6em;font-size:1.05rem}
+.fb{display:inline-block;margin-top:8px;padding:8px 20px;border-radius:999px;font-weight:800;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.fb.ok{background:var(--g1);color:#0f4d2a}.fb.bad{background:rgba(216,69,59,.14);color:var(--bad)}
+html[data-theme="dark"] .fb.ok{color:#d8ffe6}
+.ans{margin-top:16px;padding:18px;border-radius:20px;background:var(--bg2);border:1px solid var(--g2);text-align:center}
+.ans .en{color:var(--muted);font-size:.95rem;margin-top:4px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.tj-g{color:var(--tg)}.tj-f{color:var(--tf)}.tj-i{color:var(--ti)}.tj-d{color:var(--td)}.tj-q{color:var(--tq)}.tj-m{color:var(--tm)}.tj-s{color:var(--ts)}
+/* results */
+.ring{position:relative;width:160px;height:160px;margin:0 auto 10px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--g3);stroke-dasharray:339.29;stroke-dashoffset:339.29;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:800;font-size:2.2rem;line-height:1}
+.ring .num small{font-size:.8rem;color:var(--muted);font-weight:600;margin-top:4px}
+.msg{text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 4px}
+.sub{text-align:center;color:var(--muted);margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.tiles div{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.tiles b{display:block;font-size:1.25rem}.tiles span{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700}
+.rl{display:grid;gap:8px;margin:14px 0}
+.rl a,.rl div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:13px;background:var(--bg2);border:1px solid var(--line);font-weight:600;font-size:.92rem}
+.rl .ok{border-color:var(--g2)}.rl .no{border-color:rgba(216,69,59,.4)}
+.rl em{font-style:normal;font-weight:800}.rl .ok em{color:var(--gd)}.rl .no em{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gd);color:#fff;padding:9px 18px;border-radius:999px;font-weight:600;font-size:.9rem;z-index:70;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+html[data-theme="dark"] .toast{color:#0b1f14}
+.toast.on{opacity:1}
+.cf{position:fixed;top:-16px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+.kbd{color:var(--muted);font-size:.78rem;text-align:center;margin-top:12px}
+@media (max-width:560px){.acts{position:sticky;bottom:0;background:var(--glass);padding:10px 4px;margin:14px -4px 0;border-radius:16px}.card{padding:18px}.micwrap{gap:12px}}
+@media (prefers-reduced-motion:reduce){.mic.on::after,.eqz.on s,.fb,.cf{animation:none}.bar i,.ring .fg{transition:none}}
+.back{white-space:nowrap}
+@media (max-width:560px){.ttl{font-size:.72rem;letter-spacing:.08em;text-align:center}.sum b{font-size:1rem}.sc{min-width:56px}.hero .bism{font-size:1.6rem}}
+.back{white-space:nowrap}
+@media (max-width:560px){.ttl{font-size:.72rem;letter-spacing:.08em}.sum b{font-size:1rem}.top{padding:10px 12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="quran-dashboard.html">&larr; Dashboard</a>
+  <div class="ttl">OBA Quran Test</div>
+  <div class="sc" id="sc"></div>
+</header>
+
+<main class="wrap">
+  <!-- setup -->
+  <section id="setup">
+    <div class="hero"><div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><h1>QURAN TEST</h1><p>The app says an ayah. You recite the next one from memory.</p></div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="step"><i>1</i>What do you want to be tested on?</div>
+      <input type="hidden" id="type" value="ayah">
+      <div class="seg" id="seg"><button data-t="ayah" class="on">Ayahs</button><button data-t="para">Para (Juz)</button><button data-t="surah">Surah to surah</button></div>
+      <div class="fields" id="g-ayah">
+        <label class="f wide">Surah<select id="surah" class="in"></select></label>
+        <label class="f">From ayah<input id="from" class="in" type="number" min="1" value="1"></label>
+        <label class="f">To ayah<input id="to" class="in" type="number" min="2" value="10"></label>
+      </div>
+      <div class="fields" id="g-para" hidden>
+        <label class="f">From para<select id="fpara" class="in"></select></label>
+        <label class="f">To para<select id="tpara" class="in"></select></label>
+      </div>
+      <div class="fields" id="g-surah" hidden>
+        <label class="f">From surah<select id="fsurah" class="in"></select></label>
+        <label class="f">To surah<select id="tsurah" class="in"></select></label>
+      </div>
+      <div class="chips" id="chips-ayah"><small>Quick range:</small><button class="chip" data-r="10">1 - 10</button><button class="chip" data-r="20">1 - 20</button><button class="chip" data-r="30">1 - 30</button><button class="chip" data-r="0">Whole surah</button></div>
+      <div class="sum"><div><b id="sRange">-</b><span>Range</span></div><div><b id="sAy">0</b><span>Ayahs</span></div><div><b id="sQ">0</b><span>Questions</span></div></div>
+      <p class="rinfo" id="rinfo"></p>
+    </div>
+
+    <div class="card">
+      <div class="step"><i>2</i>How do you want to be tested?</div>
+      <div class="fields" style="margin-top:0">
+        <label class="f">Order<select id="order" class="in"><option value="seq">In order</option><option value="rand">Random</option></select></label>
+        <label class="f">Questions (random)<input id="count" class="in" type="number" min="1" max="100" value="10"></label>
+        <label class="f">Tries per question<select id="tries" class="in"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+        <label class="f">Time per answer<select id="tlim" class="in"><option value="0">No limit</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+        <label class="f">Listening<select id="strict" class="in"><option value="0.5">Relaxed</option><option value="0.62">Normal</option><option value="0.78">Strict</option><option value="0.92">Super strict (every letter)</option></select></label>
+        <label class="f">Reciter<select id="rec" class="in"><option value="Alafasy_128kbps">Mishary Alafasy</option><option value="Abdurrahmaan_As-Sudais_192kbps">As-Sudais</option><option value="Husary_128kbps">Al-Husary</option><option value="Minshawy_Murattal_128kbps">Al-Minshawi</option><option value="Abdul_Basit_Murattal_192kbps">Abdul Basit</option><option value="Maher_AlMuaiqly_128kbps">Maher Al-Muaiqly</option><option value="Saood_ash-Shuraym_128kbps">Ash-Shuraim</option></select></label>
+      </div>
+      <div class="chips" id="chips-count"><small>Random questions:</small><button class="chip" data-c="5">5</button><button class="chip" data-c="10">10</button><button class="chip" data-c="20">20</button><button class="chip" data-c="50">50</button></div>
+      <div class="row" style="margin-top:14px"><div><b>Show the question text</b><span>Off means you only hear the ayah, like a real test.</span></div><label class="sw"><input type="checkbox" id="showq"><i></i></label></div>
+      <div class="row"><div><b>Don't repeat the ayah I just recited</b><span>In order mode the app says every other ayah, so you never hear the one you just said. Turn off to hear every ayah.</span></div><label class="sw"><input type="checkbox" id="skip" checked><i></i></label></div>
+      <div class="row"><div><b>Harakat check</b><span>The mic cannot hear zabar, zer or pesh. After a correct answer you confirm your harakat while looking at the ayah.</span></div><label class="sw"><input type="checkbox" id="hself"><i></i></label></div>
+      <div class="row"><div><b>Auto-continue</b><span>Move on by itself after the correct ayah has been played.</span></div><label class="sw"><input type="checkbox" id="auto"><i></i></label></div>
+      <div class="row"><div><b>Sounds</b><span>A chime when right and a low tone when wrong.</span></div><label class="sw"><input type="checkbox" id="snd" checked><i></i></label></div>
+    </div>
+    <div class="startbar"><button class="btn lg" id="start">Start the test</button></div>
+    <div class="card" id="histCard" hidden style="margin-top:16px"><p class="ctitle">Recent tests</p><ul class="hist" id="hist"></ul></div>
+  </section>
+
+  <!-- test -->
+  <section id="test" hidden>
+    <div class="card">
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="dots" id="dots"></div>
+      <div class="qmeta"><span id="qn">Question 1 of 1</span><span class="r"><span class="px" id="chStreak">Streak 0</span><span class="px" id="chTime">0:00</span></span></div>
+      <div class="stage">
+        <div class="prompt">
+          <small id="plabel">The question</small><b id="ptitle">Ayah 1</b>
+          <div class="eqz" id="eqz"><s></s><s></s><s></s><s></s><s></s><s></s><s></s></div>
+          <div class="ar" id="ptext" hidden></div>
+        </div>
+        <div class="eq" id="eq">Now recite the next ayah</div>
+        <div class="micwrap">
+          <div class="mic" id="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+          <div class="tring" id="tring" hidden><svg viewBox="0 0 44 44"><circle class="tb" cx="22" cy="22" r="18"/><circle class="tf" id="rg" cx="22" cy="22" r="18"/></svg><span id="rgt">30</span></div>
+        </div>
+        <div class="status" id="status">Listen...</div>
+        <div class="heard" id="heard"></div>
+        <div id="fbw"></div>
+        <div class="ans" id="ans" hidden></div>
+        <div class="ans" id="hbox" hidden><b>Check your harakat</b><p style="color:var(--muted);margin:4px 0">The mic cannot hear zabar, zer or pesh. Look carefully and be honest.</p><div class="ar" id="hAyah"></div><div class="acts"><button class="btn" id="hYes">Yes, all correct</button><button class="btn ghost" id="hNo">I made a mistake</button></div></div>
+      </div>
+      <div class="acts">
+        <button class="btn ghost" id="again">Repeat question</button>
+        <button class="btn ghost" id="showt">Show question text</button>
+        <button class="btn ghost" id="giveup">Show answer</button>
+        <button class="btn" id="next" hidden>Next &rarr;</button>
+        <button class="btn bad" id="stop">Stop</button>
+      </div>
+      <p class="kbd">Shortcuts: R repeat &middot; A show answer &middot; N next</p>
+    </div>
+  </section>
+
+  <!-- results -->
+  <section id="result" hidden>
+    <div class="card">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="rfg" cx="60" cy="60" r="54"/></svg><div class="num"><span id="rScore">0</span><small id="rOf">of 0</small></div></div>
+      <p class="msg" id="rMsg"></p><p class="sub" id="rSub"></p>
+      <div class="tiles"><div><b id="tAcc">0%</b><span>Accuracy</span></div><div><b id="tStreak">0</b><span>Best streak</span></div><div><b id="tAvg">0s</b><span>Avg answer</span></div><div><b id="tTot">0:00</b><span>Total time</span></div></div>
+      <div class="rl" id="rList"></div>
+      <div class="acts"><button class="btn" id="again2">Try again</button><button class="btn ghost" id="retryMiss" hidden>Retry missed only</button><button class="btn ghost" id="copyRes">Copy result</button><button class="btn ghost" id="toSetup">Change range</button></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+
+const $=id=>document.getElementById(id);
+const API="https://api.alquran.cloud/v1";
+const NAMES="Al-Fatihah,Al-Baqarah,Aal-Imran,An-Nisa,Al-Ma'idah,Al-An'am,Al-A'raf,Al-Anfal,At-Tawbah,Yunus,Hud,Yusuf,Ar-Ra'd,Ibrahim,Al-Hijr,An-Nahl,Al-Isra,Al-Kahf,Maryam,Ta-Ha,Al-Anbiya,Al-Hajj,Al-Mu'minun,An-Nur,Al-Furqan,Ash-Shu'ara,An-Naml,Al-Qasas,Al-Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba,Fatir,Ya-Sin,As-Saffat,Sad,Az-Zumar,Ghafir,Fussilat,Ash-Shura,Az-Zukhruf,Ad-Dukhan,Al-Jathiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Adh-Dhariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqi'ah,Al-Hadid,Al-Mujadila,Al-Hashr,Al-Mumtahanah,As-Saff,Al-Jumu'ah,Al-Munafiqun,At-Taghabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Ma'arij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddaththir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba,An-Nazi'at,Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Inshiqaq,Al-Buruj,At-Tariq,Al-A'la,Al-Ghashiyah,Al-Fajr,Al-Balad,Ash-Shams,Al-Layl,Ad-Duha,Ash-Sharh,At-Tin,Al-Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-Adiyat,Al-Qari'ah,At-Takathur,Al-Asr,Al-Humazah,Al-Fil,Quraysh,Al-Ma'un,Al-Kawthar,Al-Kafirun,An-Nasr,Al-Masad,Al-Ikhlas,Al-Falaq,An-Nas".split(",");
+const ARN="الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس".split(",");
+const CNT=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const BISM="بسم الله الرحمن الرحيم";
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const S=()=>get("qcset",{});
+const pad3=n=>String(n).padStart(3,"0");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(function(){
+  const t=S().theme||"light";
+  const dark=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme",dark?"dark":"light");
+  document.documentElement.style.setProperty("--font",'"'+(S().font||"Amiri")+'"');
+})();
+
+// ---------- Arabic text helpers ----------
+const norm=s=>s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\u0621-\u064A\s]/g," ").replace(/\s+/g," ").trim();
+const CONF=new Set("سص سث ثص ذز ذظ زظ ضظ دض تط قك حه خح غخ عا ءا".split(" "));
+let TH=0.62;
+const cost=(a,b)=>a===b?0:((CONF.has(a+b)||CONF.has(b+a))&&TH<0.7?0.5:1);
+function sim(a,b){
+  if(a===b)return 1;const m=a.length,n=b.length;if(!m||!n)return 0;
+  let prev=[];for(let j=0;j<=n;j++)prev[j]=j;
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost(a[i-1],b[j-1]));prev=cur;}
+  return 1-prev[n]/Math.max(m,n);
+}
+const noA=s=>s.replace(/(?!^)ا/g,"");
+// Super strict = every letter must match exactly (only the mic's spelling habits are forgiven)
+const same=(a,b)=>TH>=0.9?(a===b||noA(a)===noA(b)):(sim(a,b)>=TH||sim(noA(a),noA(b))>=TH);
+const TJ_RE=/\[([a-z])(?::\d+)?\[([^\]]*)\]/g;
+const TJ_CLS={g:"g",f:"f",c:"f",q:"q",i:"i",a:"d",u:"d",d:"d",b:"d",n:"m",p:"m",m:"m",o:"m",h:"s",l:"s",s:"s"};
+function mergeMarks(arr){const o=[];arr.forEach(t=>{if(!norm(t)&&o.length)o[o.length-1]+=" "+t;else o.push(t);});return o;}
+function tjChars(text){
+  const out=[];let last=0,m;TJ_RE.lastIndex=0;
+  const push=(s,k)=>{for(const ch of s)out.push([ch,k]);};
+  while((m=TJ_RE.exec(text))){push(text.slice(last,m.index),null);push(m[2],TJ_CLS[m[1]]||null);last=m.index+m[0].length;}
+  push(text.slice(last),null);return out;
+}
+const CKM={"ی":"ي","ى":"ي","ک":"ك","ۀ":"ه"};
+const ck=ch=>norm(CKM[ch]||ch);
+function tjAlign(tokens,tc){
+  const uc=[];tokens.forEach((t,ti)=>{for(const ch of t)uc.push([ch,ti]);});
+  const cls=new Array(uc.length).fill(null);let i=0;
+  for(let j=0;j<uc.length;j++){
+    if(!ck(uc[j][0]))continue;
+    while(i<tc.length&&!ck(tc[i][0]))i++;
+    if(i>=tc.length||ck(tc[i][0])!==ck(uc[j][0]))return null;
+    cls[j]=tc[i][1];i++;
+  }
+  let last=null;const out=tokens.map(()=>[]);
+  uc.forEach(([ch,ti],j)=>{const L=!!ck(ch);if(L)last=cls[j];out[ti].push([ch,L?cls[j]:(ch.trim()?last:null)]);});
+  return out;
+}
+function tjRender(w){
+  let o="",cur=null,buf="";
+  const close=()=>{if(buf){o+=cur?`<span class="tj-${cur}">${buf}</span>`:buf;buf="";}};
+  w.forEach(([ch,k])=>{if(k!==cur){close();cur=k;}buf+=ch;});
+  close();return o;
+}
+async function loadSurah(n){
+  let r=get("qe"+n,null);
+  if(!r){
+    const [a,tj]=await Promise.all([
+      fetch(`${API}/surah/${n}/editions/quran-uthmani,quran-simple-clean,en.sahih`).then(x=>x.json()),
+      fetch(`${API}/surah/${n}/quran-tajweed`).then(x=>x.json()).catch(()=>null)
+    ]);
+    const tjt=tj&&tj.data&&tj.data.ayahs?tj.data.ayahs.map(x=>x.text):null;
+    r=[a.data[0].ayahs.map(x=>x.text),a.data[1].ayahs.map(x=>x.text),a.data[2].ayahs.map(x=>x.text),tjt];
+    if(tjt)put("qe"+n,r);
+  }
+  return r[0].map((ut,i)=>{
+    let tok=mergeMarks(ut.trim().split(/\s+/)),tjw=null;
+    const strip=i===0&&n!==1&&n!==9&&norm(tok.slice(0,4).join(" "))===BISM;
+    if(r[3]&&r[3][i]){
+      const tc=tjChars(r[3][i]);let x=tjAlign(tok,tc);
+      if(x&&strip)x=x.slice(4);else if(!x&&strip)x=tjAlign(tok.slice(4),tc);
+      if(x)tjw=x;
+    }
+    if(strip)tok=tok.slice(4);
+    if(tjw&&tjw.length!==tok.length)tjw=null;
+    // the words we listen for come from the plain, modern-spelling text (the same spelling the mic writes)
+    let cw=(r[1]&&r[1][i]?r[1][i]:"").trim().split(/\s+/).filter(Boolean);
+    if(strip&&norm(cw.slice(0,4).join(" "))===BISM)cw=cw.slice(4);
+    let words=cw.map(norm).filter(Boolean);
+    if(!words.length)words=tok.map(norm).filter(Boolean);
+    return {n:i+1,tok,tjw,words,tr:r[2][i]||""};
+  });
+}
+const ayahHTML=a=>a.tjw?a.tjw.map(tjRender).join(" "):a.tok.join(" ");
+
+// ---------- sounds ----------
+let ac=null;
+function tone(f,d,v,delay){
+  if(!$("snd").checked)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==="suspended")ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(delay||0);
+    o.type="sine";o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.linearRampToValueAtTime(0,t+d);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+const chime=()=>{tone(660,.18,.25);tone(880,.32,.25,.18);};
+const buzz=()=>tone(260,.45,.28);
+let tt=0;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400);}
+
+// ---------- audio ----------
+let au=null,curEnd=null;
+function playAyah(a){
+  return new Promise(res=>{
+    let fin=false;
+    const end=ok=>{if(!fin){fin=true;clearTimeout(t);if(curEnd===end)curEnd=null;$("eqz").classList.remove("on");res(ok);}};
+    curEnd=end;
+    const t=setTimeout(()=>{try{au.pause();}catch(e){}end(false);},45000);
+    au=new Audio(`https://everyayah.com/data/${$("rec").value}/${pad3(a.s)}${pad3(a.n)}.mp3`);
+    $("eqz").classList.add("on");au.onended=()=>end(true);au.onerror=()=>end(false);
+    au.play().catch(()=>end(false));
+  });
+}
+const stopAudio=()=>{try{if(au)au.pause();}catch(e){}const f=curEnd;curEnd=null;if(f)f(false);$("eqz").classList.remove("on");};
+
+// ---------- test state ----------
+// first ayah of each para (juz) 1 - 30 as [surah, ayah]
+const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+let Q=[],qi=0,score=0,att=0,res=[],rec=null,state="idle",ep=0,pendT=0,cfg={},curP=null,curA=null;
+let streak=0,best=0,tmr=0,tLimit=0,qStart=0,pausedAt=0,runStart=0,clock=0,ranTotal=0;
+const SC={};
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function getAy(s,n){
+  if(!SC[s])SC[s]=loadSurah(s).then(a=>{a.forEach(x=>{x.s=s;});return a;}).catch(e=>{delete SC[s];throw e;});
+  return SC[s].then(a=>a[n-1]);
+}
+const show=v=>{["setup","test","result"].forEach(id=>{$(id).hidden=id!==v;});window.scrollTo(0,0);};
+const setStatus=t=>{$("status").textContent=t;};
+function positions(s0,n0,s1,n1){
+  const P=[];let s=s0,n=n0;
+  for(;;){P.push([s,n]);if(s===s1&&n===n1)break;if(n<CNT[s-1])n++;else{s++;n=1;}if(s>114)break;}
+  return P;
+}
+const prevPos=(s,n)=>n>1?[s,n-1]:[s-1,CNT[s-2]];
+function readRange(){
+  const type=$("type").value;
+  if(type==="ayah"){
+    const s=+$("surah").value,from=+$("from").value,to=+$("to").value,max=CNT[s-1];
+    if(!(from>=1&&to<=max&&to>from))return {err:"Pick a range with at least 2 ayahs (this surah has "+max+")."};
+    return {type,s0:s,n0:from,s1:s,n1:to,label:NAMES[s-1]+" "+from+"-"+to};
+  }
+  if(type==="para"){
+    const a=+$("fpara").value,b=+$("tpara").value;
+    if(b<a)return {err:"The last para must come after the first para."};
+    const st=JUZ[a-1],en=b<30?prevPos(JUZ[b][0],JUZ[b][1]):[114,CNT[113]];
+    return {type,s0:st[0],n0:st[1],s1:en[0],n1:en[1],label:a===b?"Para "+a:"Para "+a+"-"+b};
+  }
+  const a=+$("fsurah").value,b=+$("tsurah").value;
+  if(b<a)return {err:"The last surah must come after the first surah."};
+  return {type,s0:a,n0:1,s1:b,n1:CNT[b-1],label:a===b?NAMES[a-1]:NAMES[a-1]+" to "+NAMES[b-1]};
+}
+function setType(t){
+  $("type").value=t;
+  document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  updateInfo();
+}
+function updateInfo(){
+  saveSet();
+  const t=$("type").value;
+  ["ayah","para","surah"].forEach(k=>{$("g-"+k).hidden=t!==k;});
+  $("chips-ayah").hidden=t!=="ayah";
+  $("chips-count").hidden=$("order").value!=="rand";
+  document.querySelectorAll("#chips-count .chip").forEach(c=>c.classList.toggle("on",c.dataset.c===String($("count").value)));
+  const r=readRange();
+  if(r.err){$("rinfo").textContent=r.err;$("sRange").textContent="-";$("sAy").textContent="0";$("sQ").textContent="0";return;}
+  const n=positions(r.s0,r.n0,r.s1,r.n1).length;
+  $("sRange").textContent=r.s0+":"+r.n0+" → "+r.s1+":"+r.n1;
+  $("sAy").textContent=n;
+  $("sQ").textContent=$("order").value==="rand"?Math.min(+$("count").value||10,n-1):Math.ceil((n-1)/($("skip").checked?2:1));
+  $("rinfo").textContent=n>60&&$("order").value==="seq"?"Tip: choose Random for a shorter test of this big range.":"";
+}
+function buildQuestions(P){
+  let list=[];
+  const step=(cfg.order==="seq"&&cfg.skip)?2:1;
+  for(let i=0;i<P.length-1;i+=step)list.push({ps:P[i][0],pn:P[i][1],as:P[i+1][0],an:P[i+1][1]});
+  if(cfg.order==="rand"){
+    for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+    list=list.slice(0,Math.max(1,Math.min(cfg.count,list.length)));
+  }
+  return list;
+}
+function saveSet(){
+  const o={};["type","surah","from","to","fpara","tpara","fsurah","tsurah","order","count","tries","tlim","rec","strict"].forEach(k=>{o[k]=$(k).value;});
+  put("qcset",Object.assign(S(),{strict:$("strict").value,hself:$("hself").checked}));o.showq=$("showq").checked;o.skip=$("skip").checked;o.snd=$("snd").checked;o.auto=$("auto").checked;put("qctset",o);
+}
+function setDots(){
+  const box=$("dots");
+  if(Q.length>40){box.hidden=true;return;}
+  box.hidden=false;
+  box.innerHTML=Q.map((_,i)=>{const r=res[i];return `<i class="${r?(r.ok?"ok":"no"):(i===qi?"cur":"")}"></i>`;}).join("");
+}
+const updChips=()=>{$("chStreak").textContent="Streak "+streak;};
+function start(only){
+  let r=null;
+  if(!only){
+    r=readRange();if(r.err){toast(r.err);return;}
+    r.P=positions(r.s0,r.n0,r.s1,r.n1);
+    if(r.P.length<2){toast("Pick at least 2 ayahs.");return;}
+  }
+  cfg=Object.assign({},only?cfg:r,{order:$("order").value,skip:$("skip").checked,count:+$("count").value||10,tries:+$("tries").value||2});
+  TH=+$("strict").value||0.62;
+  saveSet();
+  Q=only||buildQuestions(cfg.P);qi=0;score=0;res=[];streak=0;best=0;
+  runStart=Date.now();clearInterval(clock);
+  clock=setInterval(()=>{$("chTime").textContent=fmt((Date.now()-runStart)/1000);},500);
+  $("chTime").textContent="0:00";updChips();
+  $("sc").textContent="0 / "+Q.length;
+  show("test");ask();
+}
+async function ask(){
+  const e=++ep;stopRec();stopAudio();stopTimer();clearTimeout(pendT);
+  const q=Q[qi];att=0;qStart=0;pausedAt=0;
+  $("qn").textContent="Question "+(qi+1)+" of "+Q.length;
+  $("pbar").style.width=(qi/Q.length*100)+"%";setDots();
+  $("heard").textContent="";$("fbw").innerHTML="";$("ans").hidden=true;$("hbox").hidden=true;$("next").hidden=true;
+  $("giveup").hidden=false;$("again").hidden=false;$("mic").classList.remove("on");$("tring").hidden=true;
+  $("ptitle").textContent=NAMES[q.ps-1]+" · Ayah "+q.pn;$("ptext").hidden=true;$("showt").hidden=true;
+  $("eq").textContent="Now recite "+(q.as===q.ps?"ayah "+q.an:NAMES[q.as-1]+" ayah "+q.an);
+  state="load";setStatus("Loading...");
+  try{[curP,curA]=await Promise.all([getAy(q.ps,q.pn),getAy(q.as,q.an)]);}
+  catch(err){if(e!==ep)return;toast("Could not load the surah. Check your internet connection.");stopTest();return;}
+  if(e!==ep)return;
+  const nx=Q[qi+1];if(nx){getAy(nx.ps,nx.pn).catch(()=>{});getAy(nx.as,nx.an).catch(()=>{});}
+  $("ptext").innerHTML=ayahHTML(curP);$("ptext").hidden=!$("showq").checked;$("showt").hidden=!$("ptext").hidden;
+  state="prompt";setStatus("Listen to ayah "+curP.n+"...");
+  const ok=await playAyah(curP);
+  if(e!==ep)return;
+  if(!ok){toast("Could not play the audio. The question text is shown instead.");$("ptext").hidden=false;$("showt").hidden=true;}
+  listen(e);
+}
+// ----- answer timer -----
+function updateRing(left){
+  $("rg").style.strokeDashoffset=(113.1*(1-Math.max(0,left)/tLimit)).toFixed(1);
+  $("rgt").textContent=Math.ceil(Math.max(0,left));
+  $("tring").classList.toggle("low",left<=5);
+}
+function runTimer(e){
+  clearInterval(tmr);if(!tLimit)return;
+  const tick=()=>{
+    const left=tLimit-(Date.now()-qStart)/1000;updateRing(left);
+    if(left<=0){clearInterval(tmr);if(e===ep&&state==="listen")timeUp(e);}
+  };
+  tick();tmr=setInterval(tick,100);
+}
+function stopTimer(){clearInterval(tmr);}
+const secsTaken=()=>qStart?(Date.now()-qStart)/1000:0;
+function timeUp(e){
+  state="judge";stopRec();clearTimeout(pendT);buzz();
+  res.push({q:Q[qi],ok:false,timeout:true,secs:secsTaken()});streak=0;updChips();$("sc").textContent=score+" / "+Q.length;
+  reveal(e,"Time's up!");
+}
+function listen(e){
+  if(e!==ep)return;
+  if(!SR){setStatus("Speech recognition is not supported here. Use Chrome or Edge.");return;}
+  state="listen";$("mic").classList.add("on");
+  setStatus("Your turn: recite ayah "+curA.n);
+  if(!qStart){qStart=Date.now();tLimit=+$("tlim").value||0;$("tring").hidden=!tLimit;}
+  else if(pausedAt){qStart+=Date.now()-pausedAt;}
+  pausedAt=0;runTimer(e);
+  startRec(e);
+}
+function startRec(e){
+  if(rec||e!==ep||state!=="listen")return;
+  const exp=curA.words;
+  rec=new SR();rec.lang="ar-SA";rec.continuous=true;rec.interimResults=true;
+  rec.onresult=ev=>{
+    if(e!==ep||state!=="listen")return;
+    let t="";for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript+" ";
+    $("heard").textContent=t.trim();
+    clearTimeout(pendT);
+    const r=evalSpeech(norm(t).split(" ").filter(Boolean),ev.results[ev.results.length-1].isFinal,exp);
+    if(r==="ok")judge(true,e);
+    else if(r==="bad")judge(false,e);
+    else if(r==="okwait")pendT=setTimeout(()=>{if(e===ep&&state==="listen")judge(true,e);},700);
+    else if(r==="maybe")pendT=setTimeout(()=>{if(e===ep&&state==="listen")judge(false,e);},650);
+  };
+  rec.onerror=ev=>{
+    const er=ev.error;
+    if(er==="not-allowed"||er==="service-not-allowed"){setStatus("Microphone blocked. Allow mic access and try again.");state="idle";stopTimer();}
+    else if(er==="audio-capture"){setStatus("No microphone found.");state="idle";stopTimer();}
+    else if(er==="network"){setStatus("Speech service unreachable. Check your internet connection.");state="idle";stopTimer();}
+  };
+  rec.onend=()=>{rec=null;if(e===ep&&state==="listen")setTimeout(()=>startRec(e),60);};
+  try{rec.start();}catch(x){rec=null;setTimeout(()=>startRec(e),300);}
+}
+function stopRec(){if(rec){rec.onend=null;rec.onresult=null;try{rec.abort();}catch(e){}rec=null;}$("mic").classList.remove("on");}
+
+// compares what was heard with the words of the answer ayah: "ok" = all matched in order, "bad" = a wrong word, "maybe" = last word still changing, "wait" = keep listening
+function evalSpeech(words,final,exp){
+  let i=0,p=0;
+  while(i<words.length){
+    const w=words[i],e=exp[p],last=!final&&i>=words.length-1;
+    const SUP=TH>=0.9;   // Super strict: no leniency for split, merged or skipped words
+    let used=0;
+    if(same(w,e))used=1;
+    else if(!SUP&&i+1<words.length&&same(w+words[i+1],e))used=2;
+    else if(!SUP&&p+1<exp.length&&same(w,e+exp[p+1])){used=1;p++;}
+    else if(!SUP&&e.length<=2&&p+1<exp.length&&same(w,exp[p+1])){used=1;p++;}
+    if(used){i+=used;p++;if(p>=exp.length)return (last&&SUP)?"okwait":"ok";continue;}
+    return (last||(SUP&&!final))?"maybe":"bad";
+  }
+  return "wait";
+}
+
+async function judge(ok,e){
+  if(state!=="listen"||e!==ep)return;
+  state="judge";stopRec();clearTimeout(pendT);
+  if(!ok){failAttempt(e);return;}
+  stopTimer();
+  if($("hself").checked){
+    state="hcheck";feedback("Words correct. Now check your harakat.","ok");setStatus("Check your harakat");
+    $("hAyah").innerHTML=ayahHTML(curA);$("hbox").hidden=false;
+    $("hYes").onclick=()=>{$("hbox").hidden=true;if(e===ep)credit(e);};
+    $("hNo").onclick=()=>{$("hbox").hidden=true;if(e===ep)failAttempt(e,"Harakat mistake. Try again");};
+    return;
+  }
+  credit(e);
+}
+async function credit(e){
+  state="judge";const q=Q[qi];
+  score++;streak++;best=Math.max(best,streak);updChips();
+  res.push({q,ok:true,tries:att+1,secs:secsTaken()});$("sc").textContent=score+" / "+Q.length;setDots();
+  chime();feedback("Correct!","ok");setStatus("Well done!");
+  await sleep(1200);if(e!==ep)return;next();
+}
+async function failAttempt(e,msg){
+  state="judge";const q=Q[qi];
+  att++;
+  if(att<cfg.tries){
+    buzz();feedback((msg||"Not quite. Try again")+" ("+(cfg.tries-att)+" left)","bad");
+    await sleep(1300);if(e!==ep)return;
+    $("heard").textContent="";$("fbw").innerHTML="";listen(e);return;
+  }
+  stopTimer();buzz();streak=0;updChips();
+  res.push({q,ok:false,secs:secsTaken()});setDots();
+  reveal(e,"Not quite. Here is the correct ayah.");
+}
+const feedback=(t,k)=>{$("fbw").innerHTML=`<span class="fb ${k}">${t}</span>`;};
+async function reveal(e,msg){
+  state="reveal";stopRec();stopTimer();clearTimeout(pendT);setDots();$("hbox").hidden=true;
+  const a=curA;
+  if(msg)feedback(msg,"bad");
+  setStatus(NAMES[a.s-1]+" · ayah "+a.n);
+  $("ans").hidden=false;$("ans").innerHTML=`<div class="ar">${ayahHTML(a)}</div><div class="en">${a.tr}</div>`;
+  $("giveup").hidden=true;$("next").hidden=false;
+  await playAyah(a);
+  if($("auto").checked&&e===ep&&state==="reveal"){await sleep(1300);if(e===ep&&state==="reveal")next();}
+}
+function giveUp(){
+  if(state==="reveal"||state==="judge"||state==="load")return;
+  const e=++ep;stopAudio();stopTimer();streak=0;updChips();
+  res.push({q:Q[qi],ok:false,gaveUp:true,secs:secsTaken()});
+  reveal(e,"The answer");
+}
+async function replay(){
+  if(state==="load"||state==="reveal"||state==="judge"||state==="hcheck")return;
+  const e=++ep;stopRec();stopAudio();clearTimeout(pendT);
+  if(qStart&&!pausedAt)pausedAt=Date.now();stopTimer();
+  state="prompt";$("heard").textContent="";$("fbw").innerHTML="";
+  setStatus("Listen to ayah "+curP.n+"...");
+  await playAyah(curP);if(e!==ep)return;
+  listen(e);
+}
+function next(){
+  qi++;
+  if(qi>=Q.length)return finish();
+  ask();
+}
+function stopTest(){$("hbox").hidden=true;ep++;state="idle";stopRec();stopAudio();stopTimer();clearInterval(clock);clearTimeout(pendT);show("setup");renderHist();}
+
+// ---------- results ----------
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cols=["#46c277","#8fdca7","#c9f2d5","#1b7d44","#f2c94c","#ffffff"];
+  for(let i=0;i<70;i++){
+    const d=document.createElement("i");d.className="cf";
+    d.style.cssText="left:"+(Math.random()*100).toFixed(1)+"%;background:"+cols[i%cols.length]+";animation-duration:"+(2.2+Math.random()*2.2).toFixed(1)+"s;animation-delay:"+(Math.random()*.8).toFixed(2)+"s;border-radius:"+(i%3?"2px":"50%");
+    document.body.appendChild(d);setTimeout(()=>d.remove(),5200);
+  }
+}
+function finish(){
+  ep++;state="idle";stopRec();stopAudio();stopTimer();clearInterval(clock);
+  ranTotal=(Date.now()-runStart)/1000;
+  $("pbar").style.width="100%";
+  const total=Q.length,pct=Math.round(score/total*100);
+  const hist=get("qctest",[]);
+  hist.unshift({t:Date.now(),label:cfg.label,score,total,pct});
+  put("qctest",hist.slice(0,20));
+  show("result");
+  $("rScore").textContent=score;$("rOf").textContent="of "+total;
+  $("rfg").style.strokeDashoffset="339.29";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$("rfg").style.strokeDashoffset=(339.29*(1-score/total)).toFixed(1);}));
+  $("rMsg").textContent=pct===100?"Perfect! MashaAllah":pct>=80?"Excellent work":pct>=50?"Good effort, keep going":"Keep practising, you will get there";
+  $("rSub").textContent=cfg.label+" · "+pct+"%";
+  const times=res.map(r=>r.secs||0).filter(x=>x>0),avg=times.length?times.reduce((a,b)=>a+b,0)/times.length:0;
+  $("tAcc").textContent=pct+"%";$("tStreak").textContent=best;$("tAvg").textContent=avg.toFixed(1)+"s";$("tTot").textContent=fmt(ranTotal);
+  const lab=q=>q.as===q.ps?NAMES[q.ps-1]+" · ayah "+q.pn+" → "+q.an:q.ps+":"+q.pn+" → "+q.as+":"+q.an;
+  $("rList").innerHTML=res.map(r=>`<${r.ok?"div":"a"} class="${r.ok?"ok":"no"}" ${r.ok?"":`href="quran-reading.html#s=${r.q.as}&a=${r.q.an}"`}><span>${lab(r.q)}</span><em>${r.ok?(r.tries>1?"Correct (try "+r.tries+")":"Correct"):(r.timeout?"Time's up":r.gaveUp?"Shown":"Missed")+" &middot; read"}</em></${r.ok?"div":"a"}>`).join("");
+  $("retryMiss").hidden=!res.some(r=>!r.ok);
+  if(pct>=80)confetti();
+}
+function renderHist(){
+  const h=get("qctest",[]);
+  $("histCard").hidden=!h.length;
+  $("hist").innerHTML=h.slice(0,5).map(x=>`<li><span><b>${x.label||(NAMES[x.s-1]+" "+x.from+"-"+x.to)}</b></span><span><em>${x.score}/${x.total}</em> &middot; ${new Date(x.t).toLocaleDateString()}</span></li>`).join("");
+}
+
+// ---------- setup + events ----------
+(function init(){
+  const opt=(i,t)=>`<option value="${i}">${t}</option>`;
+  $("surah").innerHTML=NAMES.map((n,i)=>opt(i+1,`${i+1}. ${n} - ${ARN[i]} (${CNT[i]})`)).join("");
+  const sl=NAMES.map((n,i)=>opt(i+1,`${i+1}. ${n} - ${ARN[i]}`)).join("");
+  $("fsurah").innerHTML=sl;$("tsurah").innerHTML=sl;
+  const pl=JUZ.map((j,i)=>opt(i+1,`Para ${i+1} - ${NAMES[j[0]-1]} ${j[0]}:${j[1]}`)).join("");
+  $("fpara").innerHTML=pl;$("tpara").innerHTML=pl;
+  const t=get("qctset",{});
+  ["surah","from","to","fpara","tpara","fsurah","tsurah","order","count","tries","tlim","rec"].forEach(k=>{if(t[k]!==undefined&&t[k]!==null)$(k).value=t[k];});
+  $("strict").value=S().strict||"0.92";$("hself").checked=S().hself===true;   // shared with the dashboard and the recitation page
+  if(typeof t.showq==="boolean")$("showq").checked=t.showq;if(typeof t.snd==="boolean")$("snd").checked=t.snd;if(typeof t.auto==="boolean")$("auto").checked=t.auto;if(typeof t.skip==="boolean")$("skip").checked=t.skip;
+  $("surah").onchange=()=>{const m=CNT[+$("surah").value-1];$("from").max=m;$("to").max=m;$("from").value=1;$("to").value=Math.min(10,m);updateInfo();};
+  $("from").max=$("to").max=CNT[+$("surah").value-1];
+  document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
+  ["from","to","fpara","tpara","fsurah","tsurah","order","count","skip"].forEach(k=>{$(k).addEventListener("change",updateInfo);$(k).addEventListener("input",updateInfo);});
+  document.querySelectorAll("#chips-ayah .chip").forEach(c=>c.onclick=()=>{
+    const m=CNT[+$("surah").value-1],r=+c.dataset.r,from=Math.max(1,+$("from").value||1);
+    $("to").value=r===0?m:Math.min(m,from+r-1);if(r===0)$("from").value=1;updateInfo();
+  });
+  document.querySelectorAll("#chips-count .chip").forEach(c=>c.onclick=()=>{$("count").value=c.dataset.c;updateInfo();});
+  ["showq","snd","auto","rec","tries","tlim","strict","hself"].forEach(k=>$(k).addEventListener("change",saveSet));
+  $("start").onclick=()=>start();
+  $("again").onclick=replay;$("giveup").onclick=giveUp;$("next").onclick=next;$("stop").onclick=stopTest;
+  $("showt").onclick=()=>{$("ptext").hidden=false;$("showt").hidden=true;};
+  $("again2").onclick=()=>start();
+  $("retryMiss").onclick=()=>start(res.filter(r=>!r.ok).map(r=>r.q));
+  $("toSetup").onclick=()=>{show("setup");renderHist();};
+  $("copyRes").onclick=()=>{
+    const txt="OBA Quran Test - "+cfg.label+"\n"+score+"/"+Q.length+" ("+Math.round(score/Q.length*100)+"%) · best streak "+best+" · time "+fmt(ranTotal);
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Result copied"),()=>toast("Could not copy"));
+  };
+  document.addEventListener("keydown",e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||$("test").hidden)return;
+    const tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="SELECT"||tg==="TEXTAREA")return;
+    const k=(e.key||"").toLowerCase();
+    if(k==="r")replay();else if(k==="a")giveUp();else if(k==="n"&&!$("next").hidden)next();
+  });
+  setType(t.type||"ayah");renderHist();
+  if(!SR)toast("Speech recognition needs Chrome or Edge.");
+  if(window.addEventListener&&"serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});
+})();
+</script>
+</body>
+</html>

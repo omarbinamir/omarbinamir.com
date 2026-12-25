@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#17694a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -18,7 +18,7 @@
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 40px;
  background:radial-gradient(circle at 15% 0%,var(--bg2),transparent 55%),radial-gradient(circle at 100% 100%,var(--bg2),transparent 50%),var(--bg)}
 main{max-width:760px;margin:0 auto}
-header{text-align:center;padding:18px 8px 22px}
+header{position:relative;text-align:center;padding:18px 8px 22px}
 .bism{font-family:"Amiri","Traditional Arabic",serif;font-size:2rem;color:var(--gold);line-height:1.8}
 h1{font-size:1.7rem;margin:0;letter-spacing:.2px}
 .sub{color:var(--muted);margin:6px auto 0;max-width:520px;font-size:.95rem}
@@ -84,11 +84,57 @@ input[type=range]{accent-color:var(--accent);padding:0;height:28px}
 [hidden]{display:none!important}
 :root[data-theme="light"]{--bg:#f4f1e8;--bg2:#e6efe6;--card:#fffdf8;--ink:#1b2a22;--muted:#66746b;--line:#e1dccb;--accent:#17694a;--accent2:#0f4d37;--gold:#b8923a;--ok:#1c8a57;--bad:#c4332b;--cur:#f3ead0;--shadow:0 6px 24px rgba(23,60,43,.10)}
 :root[data-theme="dark"]{--bg:#0c1511;--bg2:#10201a;--card:#14211b;--ink:#eaf1ec;--muted:#93a69b;--line:#26382f;--accent:#3fb381;--accent2:#2a8a62;--gold:#d9b25a;--ok:#4fcf93;--bad:#ff6b61;--cur:#2a3a2a;--shadow:0 6px 24px rgba(0,0,0,.4)}
+.sim{border-top:1px solid var(--line);padding:12px 0}
+.shead{font-weight:600;font-size:.9rem;margin-bottom:6px}
+.stxt{direction:rtl;font-family:"Amiri","Traditional Arabic",serif;font-size:1.5rem;line-height:2}
+.stxt mark{background:rgba(184,146,58,.28);color:inherit;border-radius:6px;padding:0 4px}
+.w.dif{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:9px}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:.85rem;color:var(--muted)}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{font-style:normal;font-size:1.1rem}
+.legend .xtra{display:none}.legend.more .xtra{display:inline-flex}
+.tj-g{color:#f28c28}.tj-f{color:#1f9be0}.tj-q{color:#9b59b6}.tj-i{color:#e84393}.tj-d{color:#12a594}
+@media (prefers-color-scheme:dark){.tj-f{color:#7fd4ff}.tj-q{color:#c79bf0}.tj-i{color:#ff7eb6}.tj-d{color:#4fd8c5}}
+:root[data-theme="light"] .tj-f{color:#1f9be0}:root[data-theme="light"] .tj-q{color:#9b59b6}:root[data-theme="light"] .tj-i{color:#e84393}:root[data-theme="light"] .tj-d{color:#12a594}
+:root[data-theme="dark"] .tj-f{color:#7fd4ff}:root[data-theme="dark"] .tj-q{color:#c79bf0}:root[data-theme="dark"] .tj-i{color:#ff7eb6}:root[data-theme="dark"] .tj-d{color:#4fd8c5}
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#f3e7c4;text-align:center;padding:20px;cursor:pointer;overflow:hidden;
+ background:radial-gradient(circle at 50% 42%,#14604a 0%,#0c3b2a 50%,#06130e 100%);
+ transition:opacity .45s ease,visibility .45s;animation:splashout .8s 2.2s ease forwards}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none;animation:none}
+.logo{position:relative;width:min(34vw,150px);aspect-ratio:1;border-radius:24%;background:linear-gradient(145deg,#136b4d,#0c4a35);
+ box-shadow:0 14px 44px rgba(0,0,0,.55),inset 0 0 0 2px rgba(217,178,90,.3);opacity:0;transform:scale(.9);
+ animation:logoin 1s .1s ease forwards}
+.logo svg{width:100%;height:100%;display:block}
+.sname{opacity:0;transform:translateY(14px);letter-spacing:.35em;font-size:1.25rem;font-weight:700;text-transform:uppercase;animation:namein 1s .6s cubic-bezier(.2,.8,.2,1) forwards}
+.ssub{opacity:0;font-size:.85rem;color:#b9c9bf;animation:subin .8s 1.1s ease forwards}
+.skip{position:absolute;top:18px;font-size:.78rem;opacity:.55}
+@keyframes splashout{to{opacity:0;visibility:hidden;pointer-events:none}}
+@keyframes logoin{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:none}}
+@keyframes namein{to{opacity:1;transform:none;letter-spacing:.2em}}
+@keyframes subin{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ .logo{animation:none;opacity:1;transform:none}.logo::after{display:none}
+ .star{animation:none;transform:none}
+ .sname,.ssub{animation:none;opacity:1;transform:none;letter-spacing:.2em}
+ #splash{animation:splashout .5s 1.3s ease forwards}
+}
+.backlink{position:absolute;left:0;top:12px;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--accent);font-weight:600;font-size:.85rem;text-decoration:none}
+.backlink:hover{box-shadow:var(--shadow)}
+.hc-ar{direction:rtl;font-size:2rem;line-height:2.4;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="logo">
+    <svg viewBox="0 0 100 100"><defs><mask id="cm"><rect width="100" height="100" fill="#fff"/><circle cx="59.7" cy="50.1" r="24" fill="#000"/></mask></defs><circle cx="46" cy="52" r="24" fill="#d9b25a" mask="url(#cm)"/><polygon class="star" points="64,28 66.4,33.6 72,36 66.4,38.4 64,44 61.6,38.4 56,36 61.6,33.6" fill="#d9b25a"/></svg>
+  </div>
+  <div class="sname">Quran Checker</div>
+  <div class="ssub">Recite &middot; Correct &middot; Improve</div>
+  <div class="skip">Tap to skip</div>
+</div>
 <main>
 <header>
+  <a class="backlink" href="quran-dashboard.html">&larr; Dashboard</a>
   <div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
   <h1>Quran Recitation Checker</h1>
   <p class="sub">Recite out loud. Reading mode shows the ayah; No-look mode hides it and shows only the word you missed.</p>
@@ -100,6 +146,10 @@ input[type=range]{accent-color:var(--accent);padding:0;height:28px}
     <li>Choose a surah, the ayah to start from, and a mode, then press <b>Start</b> and allow the microphone.</li>
     <li><b>Reading mode:</b> the ayah is shown. <b>No-look mode:</b> it is hidden, and you only see the word you missed. <b>Qari mode:</b> the reciter plays an ayah and you repeat it.</li>
     <li>A wrong word gives a beep. The ayah is played, and an ayah is never skipped until you recite it fully.</li>
+    <li><b>Mutashabihat mode:</b> works like Reading mode, but it also shows other ayahs that look alike. The gold-underlined words are where your ayah differs from them. If you say a word from a similar ayah, it tells you which one.</li>
+    <li><b>Tajweed colors:</b> ghunna is orange and ikhfa is light blue. You can switch the colors, and the harakat (zabar, zer, pesh), on or off in Settings.</li>
+    <li><b>Repeat each ayah</b> (Settings) is for memorising: an ayah only counts once you have recited it that many times correctly.</li>
+    <li>Your daily goal, streak and the place you stopped are saved in this browser. Use <b>Resume</b> to carry on.</li>
     <li>Tap the ayah card to show or hide the English translation.</li>
     <li>Use Chrome or Edge, and open the page over https so the mic is only asked once.</li>
   </ol>
@@ -112,8 +162,9 @@ input[type=range]{accent-color:var(--accent);padding:0;height:28px}
     <label>To ayah (optional) <input id="to" type="number" min="1" placeholder="end of surah"></label>
   </div>
   <div class="row" style="margin-top:10px">
-    <label>Mode <select id="mode"><option value="read">Reading mode</option><option value="nolook">No-look mode</option><option value="qari">Qari mode (repeat after the reciter)</option></select></label>
+    <label>Mode <select id="mode"><option value="read">Reading mode</option><option value="nolook">No-look mode</option><option value="qari">Qari mode (repeat after the reciter)</option><option value="mutash">Mutashabihat mode (similar verses)</option></select></label>
     <label>Reciter <select id="qari"><option value="Alafasy_128kbps">Mishary Alafasy</option><option value="Abdurrahmaan_As-Sudais_192kbps">Abdul Rahman As-Sudais</option><option value="Husary_128kbps">Mahmoud Khalil Al-Husary</option><option value="Minshawy_Murattal_128kbps">Al-Minshawi</option><option value="Abdul_Basit_Murattal_192kbps">Abdul Basit</option><option value="Maher_AlMuaiqly_128kbps">Maher Al-Muaiqly</option><option value="Saood_ash-Shuraym_128kbps">Saud Ash-Shuraim</option></select></label>
+    <button class="sec" id="resume" hidden>Resume</button>
     <button id="go">Start</button>
   </div>
 </div>
@@ -128,9 +179,20 @@ input[type=range]{accent-color:var(--accent);padding:0;height:28px}
     <label>Voice speed <input id="vrate" type="range" min="0.5" max="1.3" step="0.05" value="0.85"></label>
     <label>Reciter volume <input id="avol" type="range" min="10" max="100" value="100"></label>
     <label>Reciter audio speed <select id="spd"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label>
-    <label>Strictness <select id="strict"><option value="0.5">Relaxed</option><option value="0.62" selected>Normal</option><option value="0.78">Strict</option></select></label>
+    <label>Strictness <select id="strict"><option value="0.5">Relaxed</option><option value="0.62">Normal</option><option value="0.78">Strict</option><option value="0.92" selected>Super strict (every letter)</option></select></label>
     <label>Speech accent <select id="lang"><option value="ar-SA">Arabic (Saudi Arabia)</option><option value="ar-EG">Arabic (Egypt)</option><option value="ar-AE">Arabic (UAE)</option><option value="ar-JO">Arabic (Jordan)</option><option value="ar-MA">Arabic (Morocco)</option></select></label>
     <label>Theme <select id="theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Daily goal (ayahs) <input id="goal" type="number" min="1" max="500" value="10"></label>
+    <label>Repeat each ayah <select id="reps"><option value="1">1 time</option><option value="2">2 times</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option></select></label>
+    <label>Quran font <select id="font"><option value="Amiri">Amiri</option><option value="Scheherazade New">Scheherazade</option><option value="Noto Naskh Arabic">Noto Naskh</option></select></label>
+    <label class="chk"><input id="wake" type="checkbox" checked> Keep the screen on while reciting</label>
+    <label class="chk"><input id="vib" type="checkbox" checked> Vibrate on a mistake (phones)</label>
+    <label class="chk"><input id="keys" type="checkbox" checked> Keyboard shortcuts (S start/stop, R repeat, P previous, T translation)</label>
+    <label class="chk"><input id="hself" type="checkbox"> Harakat check after each ayah (you confirm zabar, zer, pesh)</label>
+    <label class="chk"><input id="harakat" type="checkbox" checked> Show harakat (zabar, zer, pesh)</label>
+    <label class="chk"><input id="tajw" type="checkbox" checked> Tajweed colors (ghunna orange, ikhfa light blue)</label>
+    <label class="chk"><input id="tajmore" type="checkbox"> More tajweed colors (qalqalah, iqlab, idgham)</label>
+    <label class="chk"><input id="splashon" type="checkbox" checked> Show startup animation</label>
     <label class="chk"><input id="say" type="checkbox" checked> Say the correct word aloud</label>
     <label class="chk"><input id="rfirst" type="checkbox" checked> Replay the ayah after the first mistake</label>
     <label class="chk"><input id="playay" type="checkbox" checked> No-look: play the ayah after a mistake</label>
@@ -138,15 +200,28 @@ input[type=range]{accent-color:var(--accent);padding:0;height:28px}
   </div>
   <div class="row sbtns">
     <button class="sec" id="tsnd">Test mistake sound</button>
+    <button class="sec" id="splashbtn">Replay startup animation</button>
     <button class="sec" id="install" hidden>Install app</button>
     <button class="sec" id="reset">Reset settings</button>
+    <button class="sec" id="rstats">Reset my progress</button>
   </div>
   <p class="note">Install on your phone: Android Chrome menu, then Install app. iPhone Safari: Share, then Add to Home Screen. The page must be on https.</p>
 </details>
 
 <div class="card flashbox" id="box" tabindex="0" role="button" aria-label="Show or hide English translation">
-  <div id="ayah" aria-live="polite">Choose a surah and press Start.</div>
+  <div id="ayah" aria-live="polite"><div class="hid">Choose a surah and press Start.</div></div>
   <div id="tr" class="tr">Tap here to show the English translation</div>
+  <div id="legend" class="legend" hidden>
+    <span class="lg"><i class="tj-g">&#9679;</i> Ghunna</span><span class="lg"><i class="tj-f">&#9679;</i> Ikhfa</span>
+    <span class="lg xtra"><i class="tj-q">&#9679;</i> Qalqalah</span><span class="lg xtra"><i class="tj-i">&#9679;</i> Iqlab</span><span class="lg xtra"><i class="tj-d">&#9679;</i> Idgham</span>
+  </div>
+</div>
+
+<div class="card" id="hcard" hidden>
+  <b>Check your harakat</b>
+  <p class="note">The microphone cannot hear zabar, zer or pesh. Look at the ayah and be honest: did you say every harakat correctly?</p>
+  <div id="hcAyah" class="hc-ar"></div>
+  <div class="row" style="margin-top:14px;justify-content:center"><button id="hcOk">Yes, all correct</button><button class="sec" id="hcBad">I made a harakat mistake</button></div>
 </div>
 
 <div class="row tools">
@@ -156,13 +231,24 @@ input[type=range]{accent-color:var(--accent);padding:0;height:28px}
   <button class="sec" id="fp" aria-label="Larger text">A+</button>
 </div>
 
-<div class="card" id="rev" hidden><b>Words to review</b><div id="revlist" class="chips"></div></div>
+<div class="card" id="simcard" hidden>
+  <b>Similar verses (mutashabihat)</b>
+  <p class="note">Highlighted words are where the similar ayah is different from yours. Learn these words well.</p>
+  <div id="simlist"></div>
+</div>
+
+<div class="card" id="rev" hidden><b>Words to review</b><div id="revlist" class="chips"></div><div class="row" style="margin-top:12px"><button class="sec" id="copyrev">Copy list</button></div></div>
 
 <div class="card">
   <div class="bar"><i id="barfill"></i></div>
   <div id="status">Ready</div>
-  <div class="stats"><span>Ayah: <b id="sAyah">-</b></span><span>Mistakes in this ayah: <b id="sMis">0</b></span><span>Total mistakes: <b id="sTot">0</b></span><span>Pace: <b id="sPace">-</b></span></div>
+  <div class="stats"><span>Ayah: <b id="sAyah">-</b></span><span>Mistakes in this ayah: <b id="sMis">0</b></span><span>Total mistakes: <b id="sTot">0</b></span><span>Pace: <b id="sPace">-</b></span><span>Repeat: <b id="sRep">1/1</b></span></div>
   <p id="heard" style="margin:10px 0 0"></p>
+</div>
+<div class="card" id="prog">
+  <b>Your progress</b>
+  <div class="bar" style="margin-top:10px"><i id="goalbar"></i></div>
+  <div class="stats"><span>Today: <b id="pToday">0</b> / <b id="pGoal">10</b> ayahs</span><span>Streak: <b id="pStreak">0</b> day(s)</span><span>Total ayahs: <b id="pTotal">0</b></span><span>Mistakes today: <b id="pMis">0</b></span></div>
 </div>
 </main>
 
@@ -172,7 +258,9 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const API="https://api.alquran.cloud/v1";
 const pad3=n=>String(n).padStart(3,"0");
 const names="Al-Fatihah,Al-Baqarah,Aal-Imran,An-Nisa,Al-Ma'idah,Al-An'am,Al-A'raf,Al-Anfal,At-Tawbah,Yunus,Hud,Yusuf,Ar-Ra'd,Ibrahim,Al-Hijr,An-Nahl,Al-Isra,Al-Kahf,Maryam,Ta-Ha,Al-Anbiya,Al-Hajj,Al-Mu'minun,An-Nur,Al-Furqan,Ash-Shu'ara,An-Naml,Al-Qasas,Al-Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba,Fatir,Ya-Sin,As-Saffat,Sad,Az-Zumar,Ghafir,Fussilat,Ash-Shura,Az-Zukhruf,Ad-Dukhan,Al-Jathiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Adh-Dhariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqi'ah,Al-Hadid,Al-Mujadila,Al-Hashr,Al-Mumtahanah,As-Saff,Al-Jumu'ah,Al-Munafiqun,At-Taghabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Ma'arij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddaththir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba,An-Nazi'at,Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Inshiqaq,Al-Buruj,At-Tariq,Al-A'la,Al-Ghashiyah,Al-Fajr,Al-Balad,Ash-Shams,Al-Layl,Ad-Duha,Ash-Sharh,At-Tin,Al-Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-Adiyat,Al-Qari'ah,At-Takathur,Al-Asr,Al-Humazah,Al-Fil,Quraysh,Al-Ma'un,Al-Kawthar,Al-Kafirun,An-Nasr,Al-Masad,Al-Ikhlas,Al-Falaq,An-Nas".split(",");
-$("surah").innerHTML=names.map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join("");
+const ARN="الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس".split(",");
+const CNT=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+$("surah").innerHTML=names.map((n,i)=>`<option value="${i+1}">${i+1}. ${n} - ${ARN[i]} (${CNT[i]})</option>`).join("");
 if(!SR){$("status").textContent="Speech recognition is not supported here. Use Google Chrome or Microsoft Edge.";$("go").disabled=true;}
 
 if(location.protocol!=="https:"&&location.hostname!=="localhost")$("heard").textContent="Tip: this page is not on https, so Chrome will ask for the microphone every time. Upload it to an https website to be asked only once.";
@@ -193,25 +281,81 @@ function sim(a,b){
   return 1-prev[n]/Math.max(m,n);
 }
 const noA=s=>s.replace(/(?!^)ا/g,"");
-const same=(a,b)=>sim(a,b)>=TH||sim(noA(a),noA(b))>=TH;
+// Super strict = every letter must match exactly (only the spelling habits of the mic are forgiven: hamza seats, ة/ه, ى/ي, the long alef)
+const same=(a,b)=>TH>=0.9?(a===b||noA(a)===noA(b)):(sim(a,b)>=TH||sim(noA(a),noA(b))>=TH);
 
 let ayahs=[],surahNo=1,idx=0,ptr=0,ptr0=0,sessBase=0,mistakes=0,total=0,lastErr=null;
-let fs=(window.innerWidth&&window.innerWidth<520)?1.9:2.3,startIdx=0,epoch=0,starting=false,endIdx=0,lastMiss=null,missed={},showTr=false,tStart=0,refDur=0,rec=null,running=false,busy=false,pend=null,audioCtx=null,curAudio=null,mode="read";
+let simKey="",simInfo=null,QURAN=null,QURAN_U=null;
+let fs=(window.innerWidth&&window.innerWidth<520)?1.9:2.3,startIdx=0,repDone=0,savedAt="",resumePos=null,wl=null,epoch=0,starting=false,endIdx=0,lastMiss=null,missed={},showTr=false,tStart=0,refDur=0,rec=null,running=false,busy=false,pend=null,audioCtx=null,curAudio=null,mode="read";
 
+const BISM="بسم الله الرحمن الرحيم";
+const TJ_RE=/\[([a-z])(?::\d+)?\[([^\]]*)\]/g;
+const TJ_CLS={g:"g",f:"f",c:"f",q:"q",i:"i",a:"d",u:"d",d:"d",b:"d"};
+// glue waqf signs and similar marks to the previous word so word counts match
+function mergeMarks(arr){const o=[];arr.forEach(t=>{if(!norm(t)&&o.length)o[o.length-1]+=" "+t;else o.push(t);});return o;}
+// tajweed text -> list of [char, rule]; rules can cross word borders, so we never split it into words
+function tjChars(text){
+  const out=[];let last=0,m;TJ_RE.lastIndex=0;
+  const push=(s,k)=>{for(const ch of s)out.push([ch,k]);};
+  while((m=TJ_RE.exec(text))){push(text.slice(last,m.index),null);push(m[2],TJ_CLS[m[1]]||null);last=m.index+m[0].length;}
+  push(text.slice(last),null);
+  return out;
+}
+const CKM={"ی":"ي","ى":"ي","ک":"ك","ۀ":"ه"};
+const ck=ch=>norm(CKM[ch]||ch);
+// line the tajweed letters up with the normal Uthmani words (which have correct word borders)
+function tjAlign(tokens,tc){
+  const uc=[];tokens.forEach((t,ti)=>{for(const ch of t)uc.push([ch,ti]);});
+  const cls=new Array(uc.length).fill(null);
+  let i=0;
+  for(let j=0;j<uc.length;j++){
+    if(!ck(uc[j][0]))continue;
+    while(i<tc.length&&!ck(tc[i][0]))i++;
+    if(i>=tc.length||ck(tc[i][0])!==ck(uc[j][0]))return null;
+    cls[j]=tc[i][1];i++;
+  }
+  let last=null;const out=tokens.map(()=>[]);
+  uc.forEach(([ch,ti],j)=>{const isL=!!ck(ch);if(isL)last=cls[j];out[ti].push([ch,isL?cls[j]:(ch.trim()?last:null)]);});
+  return out;
+}
+function tjRender(w,more){
+  let o="",cur=null,buf="";
+  const close=()=>{if(buf){o+=cur?`<span class="tj tj-${cur}">${buf}</span>`:buf;buf="";}};
+  w.forEach(([ch,k])=>{const kk=(k&&(more||k==="g"||k==="f"))?k:null;if(kk!==cur){close();cur=kk;}buf+=ch;});
+  close();return o;
+}
 async function loadSurah(n){
-  let raw=null;const k="qd"+n;
+  let raw=null;const k="qe"+n;
   try{raw=JSON.parse(localStorage.getItem(k));}catch(e){}
   if(!raw){
-    const r=await (await fetch(`${API}/surah/${n}/editions/quran-uthmani,quran-simple-clean,en.sahih`)).json();
-    raw=[r.data[0].ayahs.map(x=>x.text),r.data[1].ayahs.map(x=>x.text),r.data[2].ayahs.map(x=>x.text)];
-    try{localStorage.setItem(k,JSON.stringify(raw));}catch(e){}
+    const [r,tj]=await Promise.all([
+      fetch(`${API}/surah/${n}/editions/quran-uthmani,quran-simple-clean,en.sahih`).then(x=>x.json()),
+      fetch(`${API}/surah/${n}/quran-tajweed`).then(x=>x.json()).catch(()=>null)
+    ]);
+    const tjt=tj&&tj.data&&tj.data.ayahs?tj.data.ayahs.map(x=>x.text):null;
+    raw=[r.data[0].ayahs.map(x=>x.text),r.data[1].ayahs.map(x=>x.text),r.data[2].ayahs.map(x=>x.text),tjt];
+    if(tjt){try{localStorage.setItem(k,JSON.stringify(raw));}catch(e){}}
   }
   return raw[0].map((ut,i)=>{
-    let cw=raw[1][i].trim().split(/\s+/),uw=ut.trim().split(/\s+/);
-    if(i===0&&n!==1&&n!==9&&norm(cw.slice(0,4).join(" "))==="بسم الله الرحمن الرحيم"){cw=cw.slice(4);uw=uw.slice(4);}
+    let cw=raw[1][i].trim().split(/\s+/);const tok0=mergeMarks(ut.trim().split(/\s+/));let uw=tok0.slice();
+    const strip=i===0&&n!==1&&n!==9&&norm(cw.slice(0,4).join(" "))===BISM;
+    if(strip){cw=cw.slice(4);uw=uw.slice(4);}
     const words=cw.map(norm).filter(Boolean);
-    return {n:i+1,tr:raw[2][i]||"",text:uw.join(" "),words,show:uw.length===words.length?uw:cw};
+    let tjw=null;
+    if(raw[3]&&raw[3][i]&&uw.length===words.length){
+      const tc=tjChars(raw[3][i]);
+      let r=tjAlign(tok0,tc);
+      if(r&&strip)r=r.slice(4);
+      else if(!r&&strip)r=tjAlign(tok0.slice(4),tc);
+      if(r&&r.length===words.length)tjw=r;
+    }
+    return {n:i+1,tr:raw[2][i]||"",text:uw.join(" "),words,show:uw.length===words.length?uw:cw,tjw};
   });
+}
+function wordHTML(a,i){
+  if(!$("harakat").checked)return a.words[i];
+  if($("tajw").checked&&a.tjw)return tjRender(a.tjw[i],$("tajmore").checked);
+  return a.show[i];
 }
 
 function beep(){
@@ -258,8 +402,12 @@ function playAyah(a){
 
 function render(errIdx,heard){
   const a=ayahs[idx];if(!a)return;
+  if(mode==="mutash")simUpdate(a);else{simInfo=null;simKey="";}
+  $("simcard").hidden=!(mode==="mutash"&&simInfo);
+  $("legend").hidden=!($("tajw").checked&&$("harakat").checked&&a.tjw&&mode!=="nolook");
+  $("legend").className="legend"+($("tajmore").checked?" more":"");
   if(mode!=="nolook"){
-    $("ayah").innerHTML=a.show.map((w,i)=>`<span class="w ${i<ptr?"done":i===ptr?"cur":""}${i===errIdx?" err":""}">${w}</span>`).join(" ")+` <span class="w">﴿${a.n}﴾</span>`;
+    $("ayah").innerHTML=a.show.map((w,i)=>`<span class="w ${i<ptr?"done":i===ptr?"cur":""}${i===errIdx?" err":""}${simInfo&&simInfo.dif.has(i)?" dif":""}">${wordHTML(a,i)}</span>`).join(" ")+` <span class="w">﴿${a.n}﴾</span>`;
   }else{
     $("ayah").innerHTML=lastErr
       ?(lastErr.hint?`<div class="said">Hint for ayah ${a.n}</div><div class="miss" style="color:var(--gold)">${lastErr.w}</div>`
@@ -269,6 +417,7 @@ function render(errIdx,heard){
   {const t=$("tr");t.className=showTr?"tr on":"tr";t.textContent=showTr?a.tr:"Tap here to show the English translation";}
   {const tot=endIdx-startIdx+1,pr=((idx-startIdx)+ptr/Math.max(1,a.words.length))/tot;$("barfill").style.width=Math.min(100,Math.max(0,pr*100))+"%";}
   $("sAyah").textContent=`${surahNo}:${a.n} (${idx-startIdx+1}/${endIdx-startIdx+1})`;$("sMis").textContent=mistakes;$("sTot").textContent=total;
+  $("sRep").textContent=(repDone+1)+"/"+(+$("reps").value||1);if(running)savePos(a);
 }
 const setStatus=t=>{$("status").textContent=t;$("status").className=/Listening/.test(t)?"live":/Mistake/.test(t)?"bad":"";};
 
@@ -300,15 +449,25 @@ function process(words,final){
   while(i<words.length){
     const w=words[i],e=a.words[p];
     const last=!final&&i>=words.length-1;
+    const SUP=TH>=0.9;   // Super strict: no leniency for split, merged or skipped words
     let used=0;
     if(same(w,e))used=1;
-    else if(i+1<words.length&&same(w+words[i+1],e))used=2;                         // recogniser split a word
-    else if(p+1<a.words.length&&same(w,e+a.words[p+1])){used=1;p++;}                // recogniser merged two words
-    else if(e.length<=2&&p+1<a.words.length&&same(w,a.words[p+1])){used=1;p++;}     // tiny word not caught by mic
+    else if(!SUP&&i+1<words.length&&same(w+words[i+1],e))used=2;                         // recogniser split a word
+    else if(!SUP&&p+1<a.words.length&&same(w,e+a.words[p+1])){used=1;p++;}                // recogniser merged two words
+    else if(!SUP&&e.length<=2&&p+1<a.words.length&&same(w,a.words[p+1])){used=1;p++;}     // tiny word not caught by mic
     if(used){
+      if(last&&SUP){ptr=p;render();pend=setTimeout(()=>{if(running&&!busy)process(words,true);},700);return;}   // Super strict: confirm the last word before counting it
       i+=used;p++;lastErr=null;
       if(p>=a.words.length){
         if(mode==="qari")paceCheck();
+        if($("hself").checked){ptr=p;render();hcheck(a);return;}
+        repDone++;
+        if(repDone<(+$("reps").value||1)){
+          sessBase=i;ptr0=0;p=0;mistakes=0;lastMiss=null;ptr=0;
+          if(mode==="qari"){qariPlay();return;}
+          continue;
+        }
+        repDone=0;bump("ay");
         idx++;mistakes=0;lastMiss=null;sessBase=i;ptr0=0;p=0;
         if(idx>endIdx){finish();return;}
         a=ayahs[idx];
@@ -317,6 +476,7 @@ function process(words,final){
       continue;
     }
     ptr=p;
+    if(SUP&&!final){render();pend=setTimeout(()=>{if(running&&!busy)process(words,true);},650);return;}   // Super strict: only flag a word once the mic has settled on it
     if(last){render();pend=setTimeout(()=>mistake(p,w),450);return;}  // wait briefly in case the word is still changing
     mistake(p,w);return;
   }
@@ -326,12 +486,14 @@ function process(words,final){
 async function mistake(p,heard){
   if(busy||!running)return;
   const ep=epoch;
-  busy=true;stopRec();mistakes++;total++;
+  busy=true;stopRec();mistakes++;total++;bump("mis");
   const a=ayahs[idx],wrong=a.show[p];let nextPlay=false;
   ptr=p;lastErr={w:wrong,h:heard};lastMiss={idx,p};
+  if(mode==="mutash"){const c=simConfusion(heard);if(c)$("heard").textContent=c;}
   {const k=idx+":"+p;missed[k]=missed[k]||{n:a.n,w:wrong,c:0};missed[k].c++;showReview();}
   render(p);
   const b=$("box");b.classList.remove("flash");void b.offsetWidth;b.classList.add("flash");
+  if($("vib").checked&&navigator.vibrate)navigator.vibrate(180);
   const bp=errSound();
   if(mode!=="nolook"&&((mistakes===1&&$("rfirst").checked)||mistakes>=3)){
     await bp;if(ep!==epoch)return;setStatus("Mistake. Listen, then recite the ayah again.");
@@ -368,11 +530,109 @@ function gotoAyah(i){
   if(!running||!ayahs.length)return;
   halt();
   if(i>endIdx){finish();return;}
-  idx=Math.max(0,i);ptr=0;mistakes=0;lastErr=null;lastMiss=null;
+  idx=Math.max(0,i);ptr=0;mistakes=0;repDone=0;lastErr=null;lastMiss=null;
   render();
   if(mode==="qari")qariPlay();else startRec();
 }
 function repeatAyah(){if(!running)return;halt();ptr=0;lastErr=null;render();qariPlay();}
+// ---------- Progress, resume, helpers ----------
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function getStats(){try{const s=JSON.parse(localStorage.getItem("qcstats"));if(s&&s.days)return s;}catch(e){}return {days:{},total:0};}
+function bump(f){
+  const s=getStats(),k=dkey(new Date()),d=s.days[k]||(s.days[k]={ay:0,mis:0});
+  d[f]++;if(f==="ay")s.total=(s.total||0)+1;
+  try{localStorage.setItem("qcstats",JSON.stringify(s));}catch(e){}
+  showStats();
+}
+function showStats(){
+  const s=getStats(),t=s.days[dkey(new Date())]||{ay:0,mis:0},goal=Math.max(1,+$("goal").value||10);
+  let n=0;const d=new Date();
+  if(!(t.ay>0))d.setDate(d.getDate()-1);
+  while(s.days[dkey(d)]&&s.days[dkey(d)].ay>0){n++;d.setDate(d.getDate()-1);}
+  $("pToday").textContent=t.ay;$("pGoal").textContent=goal;$("pStreak").textContent=n;
+  $("pTotal").textContent=s.total||0;$("pMis").textContent=t.mis;
+  $("goalbar").style.width=Math.min(100,t.ay/goal*100)+"%";
+}
+function savePos(a){
+  const k=surahNo+":"+a.n;if(k===savedAt)return;savedAt=k;
+  try{localStorage.setItem("qcpos",JSON.stringify({s:surahNo,n:a.n}));}catch(e){}
+}
+function showResume(){
+  let p=null;try{p=JSON.parse(localStorage.getItem("qcpos"));}catch(e){}
+  const b=$("resume");resumePos=p&&p.s&&p.n?p:null;
+  b.hidden=!(resumePos&&!running);
+  if(resumePos)b.textContent="Resume "+p.s+":"+p.n;
+}
+async function lockScreen(on){
+  try{
+    if(on&&$("wake").checked&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen");}
+    else if(wl){await wl.release();wl=null;}
+  }catch(e){}
+}
+const syncMax=()=>{const c=CNT[(+$("surah").value||1)-1];$("from").max=c;$("to").max=c;};
+const applyFont=()=>{$("ayah").style.fontFamily='"'+$("font").value+'","Amiri","Traditional Arabic",serif';};
+
+// ---------- Mutashabihat ----------
+async function loadQuran(){
+  if(QURAN)return;
+  let raw=null;try{raw=JSON.parse(localStorage.getItem("qall2"));}catch(e){}
+  if(!raw){
+    const r=await (await fetch(`${API}/quran/quran-uthmani`)).json();
+    raw=r.data.surahs.map(s=>s.ayahs.map(a=>a.text));
+    try{localStorage.removeItem("qall1");localStorage.setItem("qall2",JSON.stringify(raw));}catch(e){}
+  }
+  QURAN=[];QURAN_U=[];
+  raw.forEach((s,si)=>{
+    const W=[],U=[];
+    s.forEach((t,ai)=>{
+      let tk=mergeMarks(t.trim().split(/\s+/));
+      if(ai===0&&si!==0&&si!==8&&norm(tk.slice(0,4).join(" "))===BISM)tk=tk.slice(4);
+      const w=[],u=[];tk.forEach(x=>{const nw=norm(x);if(nw){w.push(nw);u.push(x);}});
+      W.push(w);U.push(u);
+    });
+    QURAN.push(W);QURAN_U.push(U);
+  });
+}
+function lcsLen(a,b){
+  let p=new Uint8Array(b.length+1),c=new Uint8Array(b.length+1);
+  for(let i=0;i<a.length;i++){for(let j=0;j<b.length;j++)c[j+1]=a[i]===b[j]?p[j]+1:Math.max(p[j+1],c[j]);const t=p;p=c;c=t;}
+  return p[b.length];
+}
+function lcsIdx(a,b){
+  const n=a.length,m=b.length,t=Array.from({length:n+1},()=>new Uint8Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)t[i][j]=a[i]===b[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);
+  const ia=new Set(),ib=new Set();let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){ia.add(i);ib.add(j);i++;j++;}else if(t[i+1][j]>=t[i][j+1])i++;else j++;}
+  return {ia,ib};
+}
+function simFor(s,n){
+  const A=QURAN[s][n-1],res=[];let exact=0;
+  if(A.length<3)return {list:[],exact:0,dif:new Set()};
+  for(let si=0;si<QURAN.length;si++){const S=QURAN[si];for(let ai=0;ai<S.length;ai++){
+    if(si===s&&ai===n-1)continue;
+    const B=S[ai];if(B.length<3)continue;
+    const L=lcsLen(A,B),sc=L/Math.max(A.length,B.length);
+    if(L>=3&&sc>=0.5){res.push({s:si,n:ai+1,sc});if(sc===1)exact++;}
+  }}
+  res.sort((x,y)=>y.sc-x.sc||Math.abs(x.s-s)-Math.abs(y.s-s));
+  const list=res.slice(0,4),dif=new Set();
+  list.forEach(it=>{const B=QURAN[it.s][it.n-1],r=lcsIdx(A,B);it.B=B;it.U=(QURAN_U&&QURAN_U[it.s]&&QURAN_U[it.s][it.n-1])||B;it.ib=r.ib;if(it.sc<1)A.forEach((_,i)=>{if(!r.ia.has(i))dif.add(i);});});
+  return {list,exact:Math.max(0,exact-list.filter(x=>x.sc===1).length),dif};
+}
+function simUpdate(a){
+  if(!QURAN)return;
+  const key=surahNo+":"+a.n;if(key===simKey)return;
+  simKey=key;simInfo=simFor(surahNo-1,a.n);
+  const L=simInfo.list;
+  $("simlist").innerHTML=!L.length?'<p class="note">No close matches found for this ayah.</p>'
+    :(simInfo.exact?`<p class="note">This exact ayah appears ${simInfo.exact} more time(s) in the Quran.</p>`:"")
+     +L.map(it=>`<div class="sim"><div class="shead">${names[it.s]} ${it.s+1}:${it.n} &middot; ${Math.round(it.sc*100)}% similar</div><div class="stxt">${it.B.map((w,i)=>{const d=it.U[i]||w;return it.ib.has(i)?d:`<mark>${d}</mark>`;}).join(" ")}</div></div>`).join("");
+}
+function simConfusion(heard){
+  const a=ayahs[idx];if(!simInfo||!a||a.words.includes(heard))return "";
+  const it=simInfo.list.find(x=>x.B.some(w=>w===heard||sim(w,heard)>=0.85));
+  return it?`That word belongs to a similar ayah: ${names[it.s]} ${it.s+1}:${it.n}`:"";
+}
 function paceCheck(){
   if(!tStart||!refDur)return;
   const r=(performance.now()-tStart)/1000/refDur;
@@ -380,6 +640,29 @@ function paceCheck(){
 }
 const setLock=on=>{["surah","from","to","mode"].forEach(id=>{$(id).disabled=on;});["prev","rep"].forEach(id=>{$(id).disabled=!on;});};
 const applyTH=()=>{const v=+$("strict").value;TH=mode==="qari"?Math.max(v,0.78):v;};
+// ---------- harakat self-check (the mic cannot hear zabar / zer / pesh) ----------
+function afterAyah(){
+  repDone++;
+  if(repDone<(+$("reps").value||1)){mistakes=0;lastMiss=null;ptr=0;render();if(mode==="qari")qariPlay();else startRec();return;}
+  repDone=0;bump("ay");idx++;mistakes=0;lastMiss=null;ptr=0;
+  if(idx>endIdx){finish();return;}
+  render();if(mode==="qari")qariPlay();else startRec();
+}
+function hcheck(a){
+  const ep0=++epoch;busy=true;stopRec();clearTimeout(pend);
+  $("hcAyah").style.fontFamily=$("ayah").style.fontFamily;
+  $("hcAyah").innerHTML=(a.tjw&&$("tajw").checked)?a.tjw.map(w=>tjRender(w,$("tajmore").checked)).join(" "):a.show.join(" ");
+  $("hcard").hidden=false;setStatus("Check your harakat");
+  $("hcOk").onclick=()=>{$("hcard").hidden=true;if(ep0!==epoch)return;busy=false;afterAyah();};
+  $("hcBad").onclick=async()=>{
+    $("hcard").hidden=true;if(ep0!==epoch)return;
+    total++;bump("mis");
+    const k=idx+":h";missed[k]=missed[k]||{n:a.n,w:"حركات",c:0};missed[k].c++;showReview();
+    setStatus("Listen to the ayah, then recite it again with the correct harakat.");
+    await playAyah(a);if(ep0!==epoch)return;
+    busy=false;ptr=0;mistakes=0;render();startRec();
+  };
+}
 function finish(){setStatus("Done. Well done!");stop();$("barfill").style.width="100%";$("ayah").innerHTML=`<div class="hid">Recitation complete. Well done!<br>Mistakes: ${total} &middot; Words to review: ${Object.keys(missed).length}</div>`;}
 
 async function begin(){if(starting)return;starting=true;try{await beginInner();}finally{starting=false;}}
@@ -388,16 +671,16 @@ async function beginInner(){
   setStatus("Starting...");
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   surahNo=+$("surah").value;mode=$("mode").value;applyTH();$("sPace").textContent="-";
-  try{ayahs=await loadSurah(surahNo);}
+  try{ayahs=await loadSurah(surahNo);if(mode==="mutash"){setStatus("Loading the whole Quran for comparison (first time only)...");await loadQuran();}}
   catch(e){setStatus("Could not load the Quran text. Open this file in Chrome from your own https website and check your internet.");return;}
   idx=Math.min(Math.max(+$("from").value||1,1),ayahs.length)-1;
   startIdx=idx;{const to=+$("to").value;endIdx=to>0?Math.min(Math.max(to-1,idx),ayahs.length-1):ayahs.length-1;}
-  ptr=0;mistakes=0;total=0;lastErr=null;busy=false;running=true;setLock(true);lastMiss=null;missed={};showReview();
+  ptr=0;mistakes=0;total=0;lastErr=null;busy=false;running=true;setLock(true);lastMiss=null;missed={};showReview();repDone=0;savedAt="";lockScreen(true);
   $("go").textContent="Stop";$("go").className="stop";
   render();mode==="qari"?qariPlay():startRec();
 }
 function stop(){
-  epoch++;running=false;busy=false;setLock(false);clearTimeout(pend);stopRec();
+  epoch++;running=false;busy=false;setLock(false);lockScreen(false);showResume();clearTimeout(pend);stopRec();$("hcard").hidden=true;
   if(curAudio)curAudio.pause();if(window.speechSynthesis)speechSynthesis.cancel();
   $("go").textContent="Start";$("go").className="";
 }
@@ -410,7 +693,7 @@ $("prev").onclick=()=>gotoAyah(idx-1);
 $("rep").onclick=repeatAyah;
 $("strict").onchange=()=>{applyTH();};
 (function(){
-  const ids=["surah","from","to","mode","qari","spd","strict","snd","sword","bvol","bpitch","vrate","avol","lang","theme"],cks=["say","playay","rfirst","showheard"];
+  const ids=["surah","from","to","mode","qari","spd","strict","snd","sword","bvol","bpitch","vrate","avol","lang","theme","goal","reps","font"],cks=["say","playay","rfirst","showheard","harakat","tajw","tajmore","splashon","wake","vib","keys","hself"];
   try{
     const s=JSON.parse(localStorage.getItem("qcset")||"{}");
     ids.forEach(i=>{if(s[i]!==undefined&&s[i]!==null)$(i).value=s[i];});
@@ -420,12 +703,41 @@ $("strict").onchange=()=>{applyTH();};
   const applyTheme=()=>{const de=document.documentElement;if(!de)return;const v=$("theme").value;if(v==="auto")de.removeAttribute("data-theme");else de.setAttribute("data-theme",v);};
   applyTheme();$("theme").addEventListener("change",applyTheme);
   $("tsnd").onclick=()=>{errSound();};
+  ["harakat","tajw","tajmore"].forEach(i=>$(i).addEventListener("change",()=>{if(ayahs.length)render();}));
+  $("splashbtn").onclick=()=>{if(window.playSplash)window.playSplash();};
   $("reset").onclick=()=>{try{localStorage.removeItem("qcset");}catch(e){}location.reload();};
   mode=$("mode").value;applyTH();$("ayah").style.fontSize=fs+"rem";
+  syncMax();applyFont();showStats();showResume();
   const save=()=>{try{const o={fs};ids.forEach(i=>{o[i]=$(i).value;});cks.forEach(i=>{o[i]=$(i).checked;});localStorage.setItem("qcset",JSON.stringify(o));}catch(e){}};
   ids.concat(cks).forEach(i=>$(i).addEventListener("change",save));
   const size=d=>{fs=Math.min(4,Math.max(1.4,fs+d));$("ayah").style.fontSize=fs+"rem";save();};
   $("fm").onclick=()=>size(-0.2);$("fp").onclick=()=>size(0.2);
+  $("surah").addEventListener("change",syncMax);
+  $("font").addEventListener("change",applyFont);
+  $("goal").addEventListener("input",showStats);
+  $("resume").onclick=()=>{if(!resumePos||running)return;$("surah").value=resumePos.s;syncMax();$("from").value=resumePos.n;begin();};
+  $("copyrev").onclick=async()=>{
+    const L=Object.values(missed).sort((x,y)=>y.c-x.c||x.n-y.n).map(m=>surahNo+":"+m.n+" "+m.w).join("\n");
+    try{await navigator.clipboard.writeText("Words to review ("+names[surahNo-1]+"):\n"+L);setStatus("Review list copied.");}
+    catch(e){setStatus("Could not copy. Select the words and copy them yourself.");}
+  };
+  $("rstats").onclick=()=>{
+    if(window.confirm&&!window.confirm("Reset your progress, streak and saved place?"))return;
+    try{localStorage.removeItem("qcstats");localStorage.removeItem("qcpos");}catch(e){}
+    showStats();showResume();setStatus("Progress reset.");
+  };
+  if(document.addEventListener){
+    document.addEventListener("keydown",e=>{
+      if(!$("keys").checked||e.ctrlKey||e.metaKey||e.altKey)return;
+      const t=e.target&&e.target.tagName;if(t==="INPUT"||t==="SELECT"||t==="TEXTAREA")return;
+      const k=(e.key||"").toLowerCase();
+      if(k==="s"){e.preventDefault();$("go").click();}
+      else if(k==="r"&&running)repeatAyah();
+      else if(k==="p"&&running)gotoAyah(idx-1);
+      else if(k==="t")toggleTr();
+    });
+    document.addEventListener("visibilitychange",()=>{if(running&&document.visibilityState==="visible")lockScreen(true);});
+  }
   if(window.addEventListener){
     let dip=null;
     window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("install").hidden=false;});
@@ -433,6 +745,23 @@ $("strict").onchange=()=>{applyTH();};
     $("install").onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice;}catch(e){}dip=null;$("install").hidden=true;};
     if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});
   }
+})();
+(function(){
+  const sp=$("splash");if(!sp||!document.createElement)return;
+  const tpl=sp.innerHTML;let tm=null;
+  const slow=!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:\f reduce)").matches);
+  const hide=()=>{if(sp.className.indexOf("out")<0){sp.className="out";setTimeout(()=>{sp.style.display="none";},800);}};
+  const play=()=>{
+    sp.innerHTML=tpl;
+    sp.className="";sp.style.display="";
+    sp.style.animation="none";void sp.offsetWidth;sp.style.animation="";
+    sp.onclick=hide;clearTimeout(tm);tm=setTimeout(hide,slow?3400:1800);
+  };
+  window.playSplash=play;
+  let on=true;
+  try{on=JSON.parse(localStorage.getItem("qcset")||"{}").splashon!==false;}catch(e){}
+  if(!on){sp.style.display="none";return;}
+  play();
 })();
 </script>
 </body>
